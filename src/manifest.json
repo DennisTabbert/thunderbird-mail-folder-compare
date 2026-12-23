@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "MailFolder Compare",
+  "version": "0.4.1",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mailfolder-compare@tabbert.dev",
+      "strict_min_version": "153.0"
+    }
+  },
+  "permissions": ["menus", "accountsRead", "messagesRead", "downloads"],
+  "optional_permissions": ["messagesMove"],
+  "background": {
+    "scripts": ["background.js"]
+  }
+}

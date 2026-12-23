@@ -1,0 +1,12 @@
+/.git-local/
+/dist/
+*.xpi
+*.zip
+*.csv
+*.eml
+*.mbox
+*.msf
+*.sqlite*
+*.log
+/profiles/
+/.env

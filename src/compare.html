@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <title>MailFolder Compare</title>
+    <link rel="stylesheet" href="compare.css">
+    <script type="module" src="compare.js"></script>
+  </head>
+  <body>
+    <main>
+      <span>MailFolder Compare</span>
+      <h1 data-i18n="compareFolders"></h1>
+      <form hidden>
+        <div class="folders">
+          <label><span data-i18n="source"></span><select id="source" required></select></label>
+          <label><span data-i18n="target"></span><select id="target" required></select></label>
+        </div>
+        <p data-i18n="localScope"></p>
+        <button id="compare" type="submit" disabled data-i18n="compareNow"></button>
+        <button id="cancel" type="button" hidden data-i18n="cancel"></button>
+      </form>
+      <p role="status" id="status" data-i18n="loadingFolders"></p>
+      <section id="results" hidden>
+        <h2 data-i18n="resultHeading"></h2>
+        <div id="counts"></div>
+        <p id="warning" hidden data-i18n="unverified"></p>
+        <section id="timelineSection">
+          <h3 data-i18n="timelineHeading"></h3>
+          <div id="timeline"></div>
+        </section>
+        <div class="controls">
+          <label><span data-i18n="searchLabel"></span><input id="query" type="search" data-i18n-placeholder="searchPlaceholder"></label>
+          <label><span data-i18n="categoryLabel"></span>
+            <select id="category">
+              <option value="all" data-i18n="categoryAll"></option>
+              <option value="differences" data-i18n="categoryDifferences"></option>
+              <option value="onlySource" data-i18n="onlySource"></option>
+              <option value="onlyTarget" data-i18n="onlyTarget"></option>
+              <option value="extraSource" data-i18n="extraSource"></option>
+              <option value="extraTarget" data-i18n="extraTarget"></option>
+              <option value="uncertain" data-i18n="uncertain"></option>
+              <option value="duplicatesSource" data-i18n="duplicatesSource"></option>
+              <option value="duplicatesTarget" data-i18n="duplicatesTarget"></option>
+              <option value="matched" data-i18n="matched"></option>
+            </select>
+          </label>
+          <label><span data-i18n="yearLabel"></span><select id="year"></select></label>
+          <label><span data-i18n="sortLabel"></span>
+            <select id="sort">
+              <option value="newest" data-i18n="sortNewest"></option>
+              <option value="oldest" data-i18n="sortOldest"></option>
+              <option value="largest" data-i18n="sortLargest"></option>
+              <option value="subject" data-i18n="sortSubject"></option>
+              <option value="author" data-i18n="sortAuthor"></option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar">
+          <p id="visibleCount"></p>
+          <div class="export-bar">
+            <label><span data-i18n="delimiter"></span>
+              <select id="delimiter">
+                <option value=";" data-i18n="semicolon"></option>
+                <option value="," data-i18n="comma"></option>
+                <option value="tab" data-i18n="tab"></option>
+              </select>
+            </label>
+            <button id="exportCsv" type="button" data-i18n="exportReport"></button>
+          </div>
+        </div>
+        <p role="status" id="exportStatus"></p>
+        <section id="syncBar" class="panel" hidden>
+          <h3 data-i18n="syncHeading"></h3>
+          <p class="hint" data-i18n="syncHint"></p>
+          <div id="syncSourceRow" class="sync-row" hidden>
+            <span id="selectedSourceCount"></span>
+            <div class="sync-row-actions">
+              <button id="selectVisibleSource" type="button"></button>
+              <button id="clearSourceSelection" type="button" data-i18n="clearSelection"></button>
+              <button id="previewSourceToTarget" type="button" data-i18n="previewCopy" disabled></button>
+            </div>
+          </div>
+          <div id="syncTargetRow" class="sync-row" hidden>
+            <span id="selectedTargetCount"></span>
+            <div class="sync-row-actions">
+              <button id="selectVisibleTarget" type="button"></button>
+              <button id="clearTargetSelection" type="button" data-i18n="clearSelection"></button>
+              <button id="previewTargetToSource" type="button" data-i18n="previewCopy" disabled></button>
+            </div>
+          </div>
+        </section>
+        <section id="syncPreview" class="panel" hidden>
+          <h3 data-i18n="syncPreviewHeading"></h3>
+          <p id="syncDirection"></p>
+          <p data-i18n="syncSafetyNote"></p>
+          <p id="syncUnverifiedWarning" class="error" hidden data-i18n="syncUnverifiedWarning"></p>
+          <div class="sync-options">
+            <label><span data-i18n="batchSizeLabel"></span>
+              <select id="batchSize">
+                <option value="1">1</option>
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+            <label><span data-i18n="maxRetriesLabel"></span>
+              <select id="maxRetries">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+          <div id="syncPreviewList" class="preview-list"></div>
+          <label class="confirm-check"><input id="confirmCopy" type="checkbox"><span data-i18n="confirmCopyText"></span></label>
+          <div class="sync-actions">
+            <button id="startCopy" type="button" disabled data-i18n="startCopy"></button>
+            <button id="closePreview" type="button" data-i18n="cancel"></button>
+          </div>
+        </section>
+        <section id="syncProgressSection" class="panel" hidden>
+          <progress id="syncProgress" max="1" value="0"></progress>
+          <p role="status" id="syncStatus"></p>
+          <button id="cancelCopy" type="button" data-i18n="cancel"></button>
+        </section>
+        <section id="syncSummarySection" class="panel" hidden>
+          <p role="status" id="syncSummary"></p>
+          <div id="syncFailures"></div>
+        </section>
+        <div id="groups"></div>
+        <p data-i18n="duplicateNote"></p>
+      </section>
+    </main>
+  </body>
+</html>

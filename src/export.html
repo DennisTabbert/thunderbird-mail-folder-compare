@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <title>MailFolder Compare</title>
+    <style>
+      body { max-width: 62ch; margin: 3rem auto; padding: 0 1.5rem; font: message-box; line-height: 1.5; }
+      h1 { font-size: 1.5em; margin: 0; }
+      main > span { opacity: .8; }
+      #source { font-weight: bold; overflow-wrap: anywhere; }
+      button, select { font: inherit; padding: .25em .8em; }
+      select { margin-inline-start: .5em; }
+      #status { font-weight: bold; }
+      #status.error { color: light-dark(#a4000f, #ff9999); }
+    </style>
+    <script type="module" src="export.js"></script>
+  </head>
+  <body>
+    <main>
+      <span>MailFolder Compare</span>
+      <h1 data-i18n="exportIndex"></h1>
+      <p id="source" dir="auto"></p>
+      <form hidden>
+        <label><span data-i18n="delimiter"></span>
+          <select id="delimiter">
+            <option value=";" data-i18n="semicolon"></option>
+            <option value="," data-i18n="comma"></option>
+            <option value="tab" data-i18n="tab"></option>
+          </select>
+        </label>
+        <p data-i18n="scope"></p>
+        <p id="attachmentNote"></p>
+        <button id="save" type="submit" data-i18n="save"></button>
+        <button id="cancel" type="button" hidden data-i18n="cancel"></button>
+      </form>
+      <p id="status" role="status"></p>
+    </main>
+  </body>
+</html>

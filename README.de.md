@@ -4,7 +4,7 @@
 
 **MailFolder Compare** ist eine kostenlose, quelloffene Thunderbird-Erweiterung (MPL 2.0) für IMAP-Migrationen und saubere E-Mail-Ordner. Sie zeigt direkt in Thunderbird, ob unterschiedliche Ordnergrößen durch tatsächlich fehlende Nachrichten oder lediglich durch Duplikate entstehen – komplett lokal, ohne externe Dienste oder Telemetrie.
 
-Aktuelle Vorabversion: **v0.5.0** (ab Thunderbird 153 / ESR, automatische Oberfläche in Deutsch und Englisch für helle und dunkle Designs).
+Aktuelle Vorabversion: **v0.5.1** (ab Thunderbird 153 / ESR, automatische Oberfläche in Deutsch und Englisch für helle und dunkle Designs).
 
 ## Funktionsübersicht
 
@@ -14,9 +14,25 @@ Aktuelle Vorabversion: **v0.5.0** (ab Thunderbird 153 / ESR, automatische Oberfl
 - **Duplikatsuche & Papierkorb-Bereinigung (0.5.0):** Eigenständige Suche in einem einzelnen Ordner mit automatischem lokalem **SHA-256-Abgleich** von Nachrichteninhalten und Anhängen für Duplikatkandidaten, drei Sicherheitsstufen, wiederverwendbarer Übersicht/CSV-Ausgabe und kontrolliertem Verschieben ausgewählter Duplikate direkt in den **Papierkorb** desselben Kontos. Mindestens ein Exemplar jeder Gruppe bleibt immer erhalten; es wird niemals endgültig gelöscht.
 - **Einzelordner-CSV-Export (0.1.0):** Export aller Nachrichten-Metadaten eines einzelnen Ordners als UTF-8-CSV (12 Spalten, Formelschutz, konfigurierbares Trennzeichen, ohne Nachrichteninhalte oder Anhangsdateien).
 
+## Screenshots
+
+*(Kontonamen anonymisiert, sichtbare Betreffzeilen verpixelt.)*
+
+### Ordner-Kontextmenü
+![Ordner-Kontextmenü](docs/screenshots/context-menu.png)
+
+### Ordner vergleichen
+![Ordner vergleichen](docs/screenshots/compare-folders.png)
+
+### Duplikate suchen und bereinigen
+![Duplikate suchen und bereinigen](docs/screenshots/find-duplicates.png)
+
+### Nachrichtenindex exportieren
+![Nachrichtenindex exportieren](docs/screenshots/export-index.png)
+
 ## Installation
 
-1. Die aktuelle Datei `MailFolderCompare-0.5.0.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten).
+1. Die aktuelle Datei `MailFolderCompare-0.5.1.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten).
 2. In Thunderbird ab 153 den Add-ons-Manager öffnen, über das Zahnrad **Add-on aus Datei installieren…** wählen und die `.xpi`-Datei öffnen.
 3. **Hinweis bei Update von sehr frühen Entwicklungsständen:** Ab `v0.4.1` lautet die dauerhafte Add-on-ID `mailfolder-compare@tabbert.dev`. Wer zuvor eine interne Build-Version mit `mailfolder-compare@addons.invalid` installiert hatte, sollte diese einmalig entfernen, bevor die neue XPI-Datei installiert wird.
 
@@ -84,8 +100,8 @@ Hinweis zu Gmail: Durch Labels kann dieselbe Nachricht in mehreren Ordnern aufta
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
-python3 -m zipfile -t dist/MailFolderCompare-0.5.0.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.1.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
+python3 -m zipfile -t dist/MailFolderCompare-0.5.1.xpi
 ```
 
 ---

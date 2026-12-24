@@ -1,5 +1,15 @@
 # Entwicklungsstand und Planung
 
+## 0.5.1 – Kontextmenü-Sprachwechsel
+
+Stand 24.12.2026. In Thunderbird werden MV3-Kontextmenü-Einträge dauerhaft mit der bei Installation aktiven Sprache gespeichert.
+
+- `src/background.js`: baut das Kontextmenü zusätzlich bei `runtime.onStartup` neu auf und aktualisiert die drei Untermenü-Titel bei `menus.onShown` über `menus.update` + `menus.refresh`, sobald sich `browser.i18n.getUILanguage()` geändert hat (mit Fallback auf Neuaufbau).
+- **Automatisierte Tests (simuliert, synthetische Daten):** 55 Tests bestanden (`tests/menu.test.mjs` prüft jetzt `onStartup` und Live-Aktualisierung bei `onShown` inkl. nur einmaligem `refresh()`).
+- **Paketprüfung:** `dist/MailFolderCompare-0.5.1.xpi` gebaut und per `python3 -m zipfile -t` fehlerfrei geprüft.
+- **Manueller Test in Thunderbird am 24.12.2026 bestätigt:** Nach Umstellung auf Englisch erscheinen alle drei Kontextmenü-Einträge (**Compare folders**, **Export message index**, **Find duplicates**) sowie alle Add-on-Tabs auf Englisch.
+- **Dokumentation & Veröffentlichung:** Vier anonymisierte Screenshots unter `docs/screenshots/` in `README.md` und `README.de.md` eingebunden und als GitHub Pre-Release `v0.5.1` veröffentlicht.
+
 ## 0.5.0 – Duplikatsuche und Bereinigung in den Papierkorb
 
 Stand 24.12.2026 unter Thunderbird 153.9.0esr. Die lokalen MV3-Schemata (`getFull`, `listAttachments`, `getAttachmentFile`, `move`, `specialUse`) wurden geprüft. Keine zusätzlichen Berechtigungen erforderlich (`messagesMove` bleibt optional unter `optional_permissions`; kein `messagesDelete` nötig). Nach ausdrücklicher Entscheidung werden ausgewählte Duplikate direkt in den Papierkorb desselben Kontos verschoben (wiederherstellbar bis zum Leeren des Papierkorbs, niemals endgültig gelöscht).

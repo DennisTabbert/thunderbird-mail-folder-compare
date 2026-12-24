@@ -4,7 +4,7 @@
 
 **MailFolder Compare** is a free, open-source Mozilla Thunderbird extension (MPL 2.0) built for IMAP migrations and clean mail folders. It tells you directly inside Thunderbird whether mismatched folder counts are caused by missing messages or simply duplicates — entirely locally, with no external services or telemetry.
 
-Current pre-release: **v0.5.0** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
+Current pre-release: **v0.5.1** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
 
 ## Features
 
@@ -14,9 +14,25 @@ Current pre-release: **v0.5.0** (Thunderbird 153+ / ESR, automatic English and G
 - **Duplicate Finder & Trash Cleanup (0.5.0):** Standalone single-folder duplicate scan with automatic local **SHA-256 verification** of message bodies and attachments for candidate duplicates, three safety tiers, reusable filtering/sorting/CSV export, and controlled moving of selected duplicates directly to the account's **Trash** folder. At least one copy per group always stays in the folder; messages are never permanently deleted.
 - **Single-Folder CSV Export (0.1.0):** Export message metadata from a single folder as UTF-8 CSV (12 columns, formula-injection protection, configurable delimiter, no message bodies or attachment files).
 
+## Screenshots
+
+*(Anonymized account labels; message subjects redacted.)*
+
+### Folder Context Menu
+![Folder context menu](docs/screenshots/context-menu.png)
+
+### Compare Folders Overview
+![Compare folders overview](docs/screenshots/compare-folders.png)
+
+### Find and Clean Up Duplicates
+![Find and clean up duplicates](docs/screenshots/find-duplicates.png)
+
+### Export Message Index
+![Export message index](docs/screenshots/export-index.png)
+
 ## Installation
 
-1. Download `MailFolderCompare-0.5.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below).
+1. Download `MailFolderCompare-0.5.1.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below).
 2. In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
 3. **Upgrading from early dev builds:** Starting with `v0.4.1`, the permanent add-on ID is `mailfolder-compare@tabbert.dev`. If you previously installed an internal build using `mailfolder-compare@addons.invalid`, remove it once before installing the new `.xpi`.
 
@@ -84,8 +100,8 @@ Gmail note: Labels can make the same message appear in multiple folders. Always 
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
-python3 -m zipfile -t dist/MailFolderCompare-0.5.0.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.1.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
+python3 -m zipfile -t dist/MailFolderCompare-0.5.1.xpi
 ```
 
 ---

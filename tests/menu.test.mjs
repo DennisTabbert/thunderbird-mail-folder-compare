@@ -13,11 +13,12 @@ for (const locale of ["de", "en"]) {
     const messages = JSON.parse(read(`_locales/${locale}/messages.json`));
     const items = new Map();
     const tabs = [];
-    let install, click, receive;
+    let install, startup, click, shown, receive;
     const browser = {
       runtime: {
         onMessage: { addListener(fn) { receive = fn; } },
         onInstalled: { addListener(fn) { install = fn; } },
+        onStartup: { addListener(fn) { startup = fn; } },
         getManifest: () => manifest,
         getURL: (path) => "moz-extension://test/" + path,
       },
@@ -28,6 +29,13 @@ for (const locale of ["de", "en"]) {
           assert.deepEqual([...item.contexts], ["folder_pane"]);
           items.set(item.id, item);
         },
+        update: async (id, props) => {
+          const item = items.get(id);
+          if (!item) throw new Error("Missing menu item");
+          Object.assign(item, props);
+        },
+        refresh: async () => {},
+        onShown: { addListener(fn) { shown = fn; } },
         onClicked: { addListener(fn) { click = fn; } },
       },
       tabs: { create: ({ url }) => tabs.push(url) },
@@ -67,5 +75,67 @@ for (const locale of ["de", "en"]) {
     for (const [, key] of (read("export.html") + read("compare.html") + read("duplicates.html")).matchAll(/data-i18n(?:-placeholder)?="(\w+)"/g)) {
       assert.ok(messages[key]?.message, `Missing ${locale} key: ${key}`);
     }
+    assert.equal(typeof startup, "function");
+    assert.equal(typeof shown, "function");
   });
 }
+
+test("context menu titles update on startup and live language change", async () => {
+  const locales = {
+    de: JSON.parse(read("_locales/de/messages.json")),
+    en: JSON.parse(read("_locales/en/messages.json")),
+  };
+  let lang = "de";
+  const items = new Map();
+  let install, startup, shown;
+  let refreshCount = 0;
+  const browser = {
+    runtime: {
+      onMessage: { addListener() {} },
+      onInstalled: { addListener(fn) { install = fn; } },
+      onStartup: { addListener(fn) { startup = fn; } },
+      getManifest: () => manifest,
+      getURL: (path) => "moz-extension://test/" + path,
+    },
+    menus: {
+      removeAll: async () => items.clear(),
+      create(item) { items.set(item.id, { ...item }); },
+      update: async (id, props) => { Object.assign(items.get(id), props); },
+      refresh: async () => { refreshCount++; },
+      onShown: { addListener(fn) { shown = fn; } },
+      onClicked: { addListener() {} },
+    },
+    tabs: { create() {} },
+    i18n: {
+      getMessage: (key) => locales[lang][key].message,
+      getUILanguage: () => lang,
+    },
+  };
+
+  runInNewContext(read(manifest.background.scripts[0]), { browser, crypto, setTimeout: () => {} });
+  await install();
+  assert.equal(items.get("compare-folders").title, "Ordner vergleichen");
+  assert.equal(items.get("export-index").title, "Nachrichtenindex exportieren");
+  assert.equal(items.get("find-duplicates").title, "Duplikate suchen");
+
+  // Switching UI language and firing onStartup rebuilds menu titles.
+  lang = "en";
+  await startup();
+  assert.equal(items.get("compare-folders").title, "Compare folders");
+  assert.equal(items.get("export-index").title, "Export message index");
+  assert.equal(items.get("find-duplicates").title, "Find duplicates");
+
+  // Switching back to German triggers live update + refresh once on onShown.
+  lang = "de";
+  shown({ contexts: ["folder_pane"] });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(items.get("compare-folders").title, "Ordner vergleichen");
+  assert.equal(items.get("export-index").title, "Nachrichtenindex exportieren");
+  assert.equal(items.get("find-duplicates").title, "Duplikate suchen");
+  assert.equal(refreshCount, 1);
+
+  // Opening the menu again in the same language must not trigger another refresh.
+  shown({ contexts: ["folder_pane"] });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(refreshCount, 1);
+});

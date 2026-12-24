@@ -4,6 +4,14 @@ Alle wesentlichen Änderungen an **MailFolder Compare** werden in dieser Datei d
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.5.1] – 2026-12-24
+
+### Hinzugefügt
+- Vier anonymisierte englische Screenshots unter `docs/screenshots/` in `README.md` und `README.de.md` eingebunden.
+
+### Behoben
+- Kontextmenü-Einträge (`src/background.js`) werden zusätzlich bei `runtime.onStartup` neu aufgebaut und bei einem Sprachwechsel über `menus.onShown` (`menus.update` + `menus.refresh`) automatisch aktualisiert, sodass sie nach einer Änderung der Thunderbird-Sprache nicht mehr in der alten Sprache stehen bleiben.
+
 ## [0.5.0] – 2026-12-24
 
 ### Hinzugefügt

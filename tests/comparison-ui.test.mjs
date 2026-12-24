@@ -42,9 +42,9 @@ function collectText(node) {
   return [node.textContent ?? "", ...node.children.map(collectText)].join(" ");
 }
 
-test("manifest 0.5.0 keeps messagesMove optional only and CSS enforces hidden", () => {
+test("manifest 0.5.1 keeps messagesMove optional only and CSS enforces hidden", () => {
   const manifest = JSON.parse(read("manifest.json"));
-  assert.equal(manifest.version, "0.5.0");
+  assert.equal(manifest.version, "0.5.1");
   assert.equal(manifest.browser_specific_settings.gecko.id, "mailfolder-compare@tabbert.dev");
   assert.deepEqual(manifest.permissions, ["menus", "accountsRead", "messagesRead", "downloads"]);
   assert.deepEqual(manifest.optional_permissions, ["messagesMove"]);

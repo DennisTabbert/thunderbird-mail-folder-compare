@@ -37,13 +37,15 @@ for (const locale of ["de", "en"]) {
     runInNewContext(read(manifest.background.scripts[0]), { browser, crypto, setTimeout: () => {} });
     await install();
     await install();
-    assert.equal(items.size, 3);
-    const [root, compare, action] = items.values();
+    assert.equal(items.size, 4);
+    const [root, compare, action, duplicates] = items.values();
     assert.equal(root.title, "MailFolder Compare");
     assert.equal(compare.parentId, root.id);
     assert.equal(compare.title, locale === "de" ? "Ordner vergleichen" : "Compare folders");
     assert.equal(action.parentId, root.id);
     assert.equal(action.title, locale === "de" ? "Nachrichtenindex exportieren" : "Export message index");
+    assert.equal(duplicates.parentId, root.id);
+    assert.equal(duplicates.title, locale === "de" ? "Duplikate suchen" : "Find duplicates");
     await click({ menuItemId: root.id });
     const selected = { id: "synthetic/folder" };
     await click({ menuItemId: action.id, selectedFolders: [selected] });
@@ -59,8 +61,11 @@ for (const locale of ["de", "en"]) {
     await click({ menuItemId: compare.id, selectedFolders: [selected] });
     assert.match(tabs[2], /^moz-extension:\/\/test\/compare\.html#[a-f0-9-]+$/);
     assert.equal((await receive({ token: tabs[2].split("#")[1] })).folderId, selected.id);
-    for (const [, key] of (read("export.html") + read("compare.html")).matchAll(/data-i18n="(\w+)"/g)) {
-      assert.ok(messages[key]?.message);
+    await click({ menuItemId: duplicates.id, selectedFolders: [selected] });
+    assert.match(tabs[3], /^moz-extension:\/\/test\/duplicates\.html#[a-f0-9-]+$/);
+    assert.equal((await receive({ token: tabs[3].split("#")[1] })).folderId, selected.id);
+    for (const [, key] of (read("export.html") + read("compare.html") + read("duplicates.html")).matchAll(/data-i18n(?:-placeholder)?="(\w+)"/g)) {
+      assert.ok(messages[key]?.message, `Missing ${locale} key: ${key}`);
     }
   });
 }

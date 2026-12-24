@@ -1,78 +1,93 @@
+🇬🇧 English · 🇩🇪 [Deutsch](README.de.md)
+
 # MailFolder Compare
 
-MailFolder Compare soll bei IMAP-Migrationen zeigen, ob unterschiedliche Ordnergrößen durch fehlende Nachrichten oder Duplikate entstehen. Geplant sind ein lokaler CSV-Index, der direkte Ordnervergleich und ein kontrolliertes Nachkopieren.
+**MailFolder Compare** is a free, open-source Mozilla Thunderbird extension (MPL 2.0) built for IMAP migrations and clean mail folders. It tells you directly inside Thunderbird whether mismatched folder counts are caused by missing messages or simply duplicates — entirely locally, with no external services or telemetry.
 
-**Version 0.4.1** vergleicht zwei Ordner direkt in Thunderbird (auch über Kontogrenzen hinweg), zeigt die Ergebnisübersicht mit zeitlicher Verteilung, Suche, Filtern, Sortierung und Ergebnis-CSV und erlaubt das gezielte **Nachkopieren** ausgewählter, eindeutig fehlender Nachrichten. Der lokale CSV-Export eines einzelnen Ordners bleibt verfügbar. Es wird niemals verschoben oder gelöscht.
+Current pre-release: **v0.5.0** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
 
-## Installieren und vergleichen
+## Features
 
-1. In Thunderbird ab 153 den Add-ons-Manager öffnen. Über das Zahnrad **Add-on aus Datei installieren…** wählen und `dist/MailFolderCompare-0.4.1.xpi` öffnen. Die regulären Berechtigungen bleiben unverändert. `messagesMove` ist optional und wird erst beim ausdrücklich bestätigten Kopieren angefragt.
-2. Beide Ordner vollständig synchronisieren. Den Quellordner rechts anklicken und **MailFolder Compare → Ordner vergleichen** wählen.
-3. Im Tab die vorausgewählte Quelle prüfen, den Zielordner wählen und **Vergleich starten** anklicken. Beide Listen enthalten Konto und Ordnerpfad. Unterordner werden einzeln verglichen. Virtuelle Ordner und Kontowurzeln sind ausgeschlossen.
-4. Oben erscheinen die Kennzahlen (Quelle, Ziel, übereinstimmende Paare, einseitige Funde, unsichere Gruppen, mögliche Duplikatgruppen sowie bei Bedarf zusätzliche Exemplare) und die zeitliche Verteilung der Abweichungen nach Versandjahr (UTC). Ein Klick auf ein Jahr filtert die Ansicht darauf und hebt den Filter beim zweiten Klick wieder auf.
-5. Mit Suche (Betreff, Absender oder Message-ID), Kategoriefilter, Jahresfilter und Sortierung (neueste, älteste, größte, Betreff oder Absender) lässt sich das Ergebnis eingrenzen. Der Filter **Alle Abweichungen** blendet Duplikatgruppen bewusst aus, damit keine unvollständigen Gruppen angezeigt werden.
-6. Eine Ergebnisgruppe aufklappen, um Betreff, Absender, UTC-Zeit, Größe und Message-ID zu sehen. Bei mehr als 50 Einträgen lädt **Weitere anzeigen** die nächste Gruppe von Einträgen. Die Auswahl lässt sich im selben Tab ändern.
-7. Über **Ergebnis als CSV speichern…** wird die aktuell gefilterte Auswahl lokal als UTF-8-CSV (BOM, CRLF, 15 Spalten, wählbares Trennzeichen Semikolon, Komma oder Tabulator) mit Gruppen-IDs von vor der Filterung exportiert. Der Dateivorschlag folgt dem Schema `compare_<Quelle>_<Ziel>_<YYYYMMDD-HHmm>.csv`.
+- **Direct Folder Comparison (0.2.0 / 0.2.1):** Compare any two folders directly across accounts without exporting CSV files first. Local message IDs, IMAP UIDs, labels, and read flags are never used for matching.
+- **Report Overview & Filtered CSV Export (0.3.0):** Summary counts for all categories, clickable deviation breakdown by sent year (UTC), live search (subject, sender, Message-ID), category and year filters, sorting, and a 15-column CSV export of the filtered view.
+- **Copy-Only Diff Sync (0.4.0 / 0.4.1):** Selectively **copy** clearly missing messages in either direction with preview, explicit confirmation, optional `messagesMove` permission, configurable batch sizes, retries, cancellation, and automatic re-comparison.
+- **Duplicate Finder & Trash Cleanup (0.5.0):** Standalone single-folder duplicate scan with automatic local **SHA-256 verification** of message bodies and attachments for candidate duplicates, three safety tiers, reusable filtering/sorting/CSV export, and controlled moving of selected duplicates directly to the account's **Trash** folder. At least one copy per group always stays in the folder; messages are never permanently deleted.
+- **Single-Folder CSV Export (0.1.0):** Export message metadata from a single folder as UTF-8 CSV (12 columns, formula-injection protection, configurable delimiter, no message bodies or attachment files).
 
-## Fehlende Nachrichten nachkopieren (0.4.x)
+## Installation
 
-1. Nur eindeutig einseitig gefundene Nachrichten (**Nur in der Quelle gefunden** oder **Nur im Ziel gefunden**) besitzen Auswahlkästchen. Übereinstimmende Paare, zusätzliche Exemplare, Duplikate und unsichere Zuordnungen sind ausgeschlossen.
-2. Einzelne Nachrichten anhaken oder im Bereich **Fehlende Nachrichten nachkopieren** über **Sichtbare auswählen** alle aktuell sichtbaren Einträge einer Richtung übernehmen.
-3. **Vorschau zum Kopieren…** zeigt Richtung, Anzahl, Nachrichtenliste sowie **Paketgröße** (Standard: 10) und **Wiederholungsversuche** (Standard: 2).
-4. Erst nach Setzen des Bestätigungskästchens wird **Jetzt kopieren** aktiv. Beim Klick fragt Thunderbird gegebenenfalls einmalig die optionale Berechtigung `messagesMove` an. Bei Ablehnung wird nichts kopiert.
-5. Während des Kopierens zeigt ein Fortschrittsbalken den Stand pro Paket; **Abbrechen** stoppt sicher zwischen Paketen bzw. während der Wartezeit vor einer Wiederholung. Scheitert ein Paket dauerhaft, werden dessen Nachrichten einzeln nachversucht, damit fehlerfreie Nachrichten dennoch kopiert werden.
-6. Nach erfolgreichem Kopieren vergleicht die Erweiterung beide Ordner automatisch neu. Ändern sich die lokalen Ordnerzahlen durch laufende Synchronisierung, bleibt die Kopierzusammenfassung erhalten und ein erneuter Vergleich wird empfohlen.
+1. Download `MailFolderCompare-0.5.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below).
+2. In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
+3. **Upgrading from early dev builds:** Starting with `v0.4.1`, the permanent add-on ID is `mailfolder-compare@tabbert.dev`. If you previously installed an internal build using `mailfolder-compare@addons.invalid`, remove it once before installing the new `.xpi`.
 
-## Ergebnis verstehen
+For quick development testing, you can also load `src/manifest.json` temporarily via `about:debugging` (**Load Temporary Add-on…**). Keep only one copy loaded at a time.
 
-| Anzeige | Bedeutung |
+## Usage
+
+### 1. Compare Folders & Copy Missing Messages
+
+1. Wait until both folders are fully synced. Right-click a folder and select **MailFolder Compare → Compare folders**.
+2. Review the preselected source, choose the target folder, and click **Start comparison**. Subfolders are compared individually; virtual folders and account roots are excluded.
+3. Narrow down results using summary cards, clickable year bars (UTC), search, category/year filters, and sorting. **All differences** intentionally omits duplicate groups so no partial groups are shown.
+4. Click **Save report as CSV…** to save the filtered selection locally as UTF-8 CSV (BOM, CRLF, 15 columns, semicolon/comma/tab). Group IDs are assigned before filtering. Default filename: `compare_<Source>_<Target>_<YYYYMMDD-HHmm>.csv`.
+5. **Copy missing messages:** Only messages found exclusively on one side (**Found only in source** / **Found only in target**) have checkboxes. Click **Preview copy…**, review direction, count, **Batch size** (default: 10), and **Retries** (default: 2), tick the confirmation checkbox, and click **Copy now**. Thunderbird asks once for the optional `messagesMove` permission when needed. After copying finishes, both folders are automatically re-compared.
+
+### 2. Find Duplicates & Move Copies to Trash
+
+1. Right-click a single folder and select **MailFolder Compare → Find duplicates**.
+2. Click **Find duplicates**. For candidate duplicates only, the extension automatically computes local SHA-256 hashes of decoded text bodies and attachment bytes using the Web Crypto API. Unique messages are never downloaded or hashed.
+3. Each group is classified into one of three safety tiers:
+   - **Identical:** Matching Message-ID, metadata, text body, and attachment checksums (SHA-256).
+   - **Likely identical:** Matching Message-ID and metadata, but content or attachments could not be fully verified (e.g., headers-only or encrypted messages).
+   - **Uncertain:** Differing content/attachments, conflicting metadata, or missing/different Message-ID.
+4. Use search, tier/year filters, sorting, and **Save report as CSV…** (13 columns with `keep`, `duplicate`, or `review`) to inspect or export the findings.
+5. Select extra copies from **Identical** or **Likely identical** (**Uncertain** groups are excluded). At least one copy in every group is always kept in the source folder (enforced both in the UI and in the move plan).
+6. Click **Preview move to Trash…**, tick the confirmation checkbox, and click **Move to Trash** to move the selected copies in batches (with retries, cancel, and automatic re-scan) straight into the same account's **Trash** folder (`specialUse: "trash"`). They stay recoverable until you empty Trash.
+
+### 3. Export a Single Folder Index to CSV
+
+1. Right-click a single folder and select **MailFolder Compare → Export message index**.
+2. Choose a delimiter (semicolon by default; comma or tab optional) and click **Save CSV…**.
+3. Default filename: `<Account>_<Folder>_<YYYYMMDD-HHmm>.csv` (local time). Exports 12 metadata columns (`account`, `folder`, `message_id`, `subject`, `from`, `to`, `cc`, `date_utc`, `size_bytes`, `read`, `flagged`, `has_attachments`) without Bcc, message bodies, or attachment files.
+4. For IMAP accounts, attachment inspection (`messages.listAttachments`) runs only while Thunderbird reports offline mode to avoid triggering downloads; while online, `has_attachments` is recorded as `unknown`.
+
+## Understanding Comparison Results
+
+| Label | Meaning |
 | --- | --- |
-| Übereinstimmende Paare | Message-ID, Absenderadresse, Betreff und Versandzeit bis auf die Sekunde stimmen nach Normalisierung überein. Abweichende Größen sind bei vorhandenem Betreff erlaubt. Sind beide Betreffzeilen leer, müssen die Größen bekannt, positiv und gleich sein. |
-| Nur in der Quelle oder nur im Ziel gefunden | Für diese Nachricht wurde auf der Gegenseite kein passender Eintrag gefunden. |
-| Zusätzliche Exemplare | Zu einem bereits zugeordneten Paar liegen auf einer Seite weitere Exemplare mit denselben Vergleichsmerkmalen vor. Diese Zeile erscheint nur bei Treffern. |
-| Unsichere Zuordnungen | Die Message-ID stimmt bei abweichenden oder unvollständigen Metadaten überein. Oder die Metadaten stimmen überein, aber die ID fehlt oder weicht ab. Die Zahl zählt Gruppen, keine bestätigten Paare. |
-| Mögliche Duplikate | Eine Message-ID kommt innerhalb eines Ordners mehrfach vor oder mehrere Nachrichten ohne ID haben dieselben Vergleichsmetadaten. Diese Hinweise überlappen mit den anderen Ergebnissen. |
+| Matching pairs | Normalized Message-ID, sender address, subject, and sent second (UTC) match. If both subjects are empty, message sizes must be known, positive, and equal. |
+| Found only in source / target | No matching entry was found on the opposite side. |
+| Extra copies | Additional copies of an already matched pair on one side. Shown only when present. |
+| Uncertain matches | Same Message-ID with differing/incomplete metadata, or matching metadata with a missing/different ID. Counts groups, not pairs. |
+| Possible duplicates | Repeated Message-ID or matching metadata without ID within one folder. Supplementary hint that overlaps with the other categories. |
 
-Beispiel mit drei gleichen Exemplaren in der Quelle und zwei im Ziel. Es gibt zwei Paare, ein zusätzliches Exemplar in der Quelle und je eine Duplikatgruppe pro Ordner. Nachrichten mit gleicher ID und unterschiedlichen Betreffzeilen können verschiedene Mails sein.
+Gmail note: Labels can make the same message appear in multiple folders. Always compare corresponding folders individually.
 
-Der Vergleich verwendet nur die in Thunderbird sichtbaren lokalen Metadaten. Die Erweiterung liest beim Vergleich keine Nachrichtentexte oder Anhänge und speichert keine Ergebnisse. Lokale Nachrichten-IDs, IMAP-UIDs, Labels und Lesestatus entscheiden nicht über die Zuordnung. Zeitangaben werden als absolute Zeitpunkte verglichen. Gleiche Metadaten beweisen keine identischen Nachrichteninhalte.
+## Privacy & Permissions
 
-Die lokalen Ordnerzahlen werden vor und nach dem Einlesen geprüft. Bei Abweichungen erscheint eine Warnung ohne Teilergebnis. Bei unbekannten Zählerständen ist das Ergebnis vorläufig. Auch stabile Zahlen garantieren keine vollständige Serversynchronisierung. Bei Gmail kann dieselbe Nachricht in mehreren Label-Ordnern vorkommen. Vergleiche deshalb jeweils die entsprechenden Ordner und addiere deren Anzahlen nicht ungeprüft.
+- **Local-only processing:** No external servers, no cloud services, no telemetry, no ads, no stored credentials.
+- **CSV formula protection:** Values that spreadsheet software could interpret as formulas are prefixed with an apostrophe.
+- **Minimal permissions:**
+  - `menus` – Folder-pane context menu items
+  - `accountsRead` – List accounts, folders, and Trash folder (`specialUse: "trash"`)
+  - `messagesRead` – Read message metadata and verify content/attachments for duplicate candidates
+  - `downloads` – Open the local Save dialog for CSV exports and track completion
+  - `messagesMove` *(optional)* – Requested only after explicit user confirmation for `messages.copy` (diff sync) or `messages.move` (moving duplicates to Trash).
+- **No `messagesDelete`:** The extension never calls `messages.delete` and cannot permanently delete email messages.
 
-## CSV-Export testen
+## Development, Tests & Build
 
-1. Einen einzelnen Testordner unter „Lokale Ordner“ rechts anklicken und **MailFolder Compare → Nachrichtenindex exportieren** wählen. Nur synthetische Testnachrichten verwenden.
-2. Konto und Ordner im neuen Tab prüfen. Semikolon ist voreingestellt. Komma oder Tabulator sind ebenfalls möglich. **CSV speichern…** anklicken, Speicherort auswählen und den Tab bis zur Bestätigung geöffnet lassen.
-3. Zum Prüfen in LibreOffice Calc als UTF-8 mit dem gewählten Trennzeichen importieren, alle Spalten als Text behandeln und Formelauswertung deaktivieren. Zwölf Spalten und eine Datenzeile pro Nachricht erwarten. Ein leerer Ordner ergibt nur die Kopfzeile.
-
-Der Export erfasst die in Thunderbird verfügbaren Nachrichten ohne Unterordner. Vor einer Migration die Synchronisierung abschließen. Während des Exports den Ordner möglichst unverändert lassen. Kontowurzeln, Mehrfachauswahl und virtuelle Ordner werden abgewiesen. Nach dem Neuladen eines Export-Tabs bitte erneut das Ordnermenü verwenden.
-
-## CSV und Datenschutz
-
-- UTF-8 mit BOM, CRLF und festen englischen Spaltennamen. Der Dateivorschlag folgt dem Schema `<Konto>_<Ordner>_<YYYYMMDD-HHmm>.csv` in lokaler Zeit. Unzulässige Zeichen und überlange Namen werden nur im Dateivorschlag angepasst.
-- `account`, `folder`, `message_id`, `subject`, `from`, `to` und `cc` verwenden die von Thunderbird bereitgestellten Werte. Mehrere Adressen sind durch Komma und Leerzeichen getrennt. Fehlende Werte bleiben leer. Duplikate bleiben erhalten. Potenziell als Formel interpretierbare Werte erhalten ein führendes Apostroph.
-- `date_utc` enthält den Versandzeitpunkt in ISO 8601 mit UTC-Kennung Z. Der ursprüngliche Zeitzonenversatz ist im gelieferten Datum nicht enthalten. `size_bytes` ist die Nachrichtengröße. `read` und `flagged` verwenden true oder false.
-- `has_attachments` enthält true, false oder unknown. Die Anhangsprüfung kann Thunderbird zum Nachladen veranlassen. Deshalb erfolgt sie bei IMAP nur bei erkanntem Offline-Modus. Für die Prüfung den Ordner vorab vollständig synchronisieren, Thunderbird offline schalten und den Export öffnen. Lokale Ordner und POP3 werden direkt geprüft. Bei reinen Kopfzeilen, Lesefehlern oder übersprungener Prüfung bleibt der Status unknown.
-- Die CSV enthält personenbezogene Metadaten wie Betreff und Adressen. Bewahre sie geschützt und außerhalb des Projekts auf. Das Add-on exportiert weder Bcc noch Nachrichtentexte oder Anhangsdateien. Es verändert keine Nachrichten, speichert keine Zugangsdaten und verwendet keine externen Dienste.
-- `menus` erstellt den Menüeintrag, `accountsRead` ermittelt Konto und Ordner, `messagesRead` ermöglicht die Metadaten- und Anhangsprüfung. `downloads` öffnet den Speicherdialog und prüft den Abschluss des eigenen Downloads. `messagesMove` ist nur als optionale Berechtigung (`optional_permissions`) für `messages.copy` beim ausdrücklich bestätigten Nachkopieren hinterlegt. Das Add-on ruft weder `messages.move` noch `messages.delete` auf. Die CSV entsteht lokal im Tab. Das Add-on speichert keine Exporthistorie. Thunderbird kann den Download in seiner eigenen Chronik vermerken.
-
-Zum vorübergehenden Laden über die Add-on-Debugging-Seite „Temporäres Add-on laden…“ wählen und `src/manifest.json` öffnen. Nur eine Variante gleichzeitig laden.
-
-## Entwicklung
-
-- `src/` enthält Manifest V3, Hintergrundskript, Vergleich, Exportseite, CSV-Logik und Übersetzungen.
-- `tests/` enthält simulierte API-Tests mit Node.js. Die Erweiterung selbst benötigt keine Laufzeit außerhalb von Thunderbird.
-- `dist/` enthält lokale XPI-Pakete und wird von Git ignoriert.
-
-Im Projektstamm unter Linux mit Node.js 24 und Python 3 ausführen. Die ZIP-Datei muss das Manifest direkt auf oberster Ebene enthalten.
+- `src/` – Manifest V3 extension, background script, export, compare, report, sync, and duplicate modules plus localized strings (`_locales/de`, `_locales/en`).
+- `tests/` – Automated Node.js tests using synthetic data and mocked Thunderbird APIs. The extension itself has no runtime dependencies outside Thunderbird.
+- `dist/` – Locally built `.xpi` packages (excluded via `.gitignore`).
 
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.4.1.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs _locales)
-python3 -m zipfile -t dist/MailFolderCompare-0.4.1.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
+python3 -m zipfile -t dist/MailFolderCompare-0.5.0.xpi
 ```
 
-**Hinweis bei Update von früheren Entwicklungsständen:** Ab dieser GitHub-Vorabversion lautet die dauerhafte Add-on-ID `mailfolder-compare@tabbert.dev`. Wer zuvor eine interne Build-Version mit `mailfolder-compare@addons.invalid` installiert hatte, sollte diese einmalig in Thunderbird entfernen, bevor die neue XPI-Datei installiert wird.
+---
 
-[Entwicklungsstand und Planung](ROADMAP.md) · [Änderungen](CHANGELOG.md) · [Entwicklungsrichtlinien](AGENTS.md) · [MPL 2.0](LICENSE)
+[Deutsche README](README.de.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Development Guidelines](AGENTS.md) · [MPL 2.0](LICENSE)

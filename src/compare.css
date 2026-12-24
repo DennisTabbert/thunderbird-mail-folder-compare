@@ -134,6 +134,33 @@ button:enabled, summary { cursor: pointer; }
 .select-article > div > * { display: block; }
 #syncProgress { width: 100%; height: .75rem; margin-bottom: .5rem; }
 #syncSummary { margin: 0; font-weight: 600; }
+.tier-badge, .keep-badge {
+  display: inline-block;
+  font-size: .82em;
+  font-weight: 600;
+  padding: .1em .5em;
+  border-radius: 3px;
+  margin-right: .45rem;
+}
+.tier-identical {
+  background: color-mix(in srgb, light-dark(#1a7f37, #3fb950) 18%, transparent);
+  color: light-dark(#116329, #7ee787);
+}
+.tier-probable {
+  background: color-mix(in srgb, light-dark(#9a6700, #d29922) 20%, transparent);
+  color: light-dark(#7d4e00, #f2cc60);
+}
+.tier-uncertain {
+  background: color-mix(in srgb, light-dark(#cf222e, #f85149) 18%, transparent);
+  color: light-dark(#a40e26, #ffa198);
+}
+.keep-badge {
+  display: inline-block;
+  width: fit-content;
+  margin-top: .2rem;
+  background: color-mix(in srgb, CanvasText 10%, transparent);
+  color: CanvasText;
+}
 details { border-top: 1px solid var(--line); padding: .7rem 0; }
 details:last-child { border-bottom: 1px solid var(--line); }
 summary, h3 { font-weight: 600; font-size: 1em; }

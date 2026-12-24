@@ -4,6 +4,18 @@ Alle wesentlichen Änderungen an **MailFolder Compare** werden in dieser Datei d
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.5.0] – 2026-12-24
+
+### Hinzugefügt
+- Eigenständige Duplikatsuche für einzelne Ordner über das Kontextmenü (**MailFolder Compare → Duplikate suchen**, `src/duplicates.mjs`, `src/duplicates.html`, `src/duplicates.js`).
+- Automatische lokale SHA-256-Prüfung von Textinhalten und Anhängen (Web Crypto API) für gefundene Duplikatkandidaten; eindeutige Nachrichten werden nicht geladen.
+- Drei Sicherheitsstufen: **Identisch**, **Wahrscheinlich identisch** (z. B. reine Kopfzeilen oder verschlüsselt) und **Unsicher** (abweichende Inhalte/Anhänge, widersprüchliche Metadaten oder fehlende/abweichende Message-ID).
+- Wiederverwendung von `src/report.mjs` für Kennzahlen, klickbare Jahresverteilung (UTC), Suche, Filter, Sortierung und 13-spaltigen Ergebnis-CSV-Export.
+- Duplikat-Bereinigung direkt in den **Papierkorb** desselben Kontos (`findTrashFolder` über `specialUse: ["trash"]` mit `messages.move`, ohne `messagesDelete`, niemals endgültiges Löschen). Vorschau, Pflichtbestätigung, optionale Berechtigung `messagesMove`, Pakete, Wiederholungen, Abbruch und automatische Neuprüfung; mindestens ein Exemplar jeder Gruppe bleibt immer erhalten.
+
+### Geändert
+- Zweisprachige GitHub-Dokumentation mit Sprachwechsel-Links eingerichtet (`README.md` auf Englisch, `README.de.md` auf Deutsch).
+
 ## [0.4.1] – 2026-12-23
 
 ### Geändert

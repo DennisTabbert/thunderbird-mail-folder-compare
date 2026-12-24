@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <title>MailFolder Compare</title>
+    <link rel="stylesheet" href="compare.css">
+    <script type="module" src="duplicates.js"></script>
+  </head>
+  <body>
+    <main>
+      <span>MailFolder Compare</span>
+      <h1 data-i18n="duplicatesHeading"></h1>
+      <form hidden>
+        <div class="folders">
+          <label><span data-i18n="scanFolder"></span><select id="folder" required></select></label>
+        </div>
+        <p data-i18n="duplicatesLocalScope"></p>
+        <button id="scan" type="submit" disabled data-i18n="scanNow"></button>
+        <button id="cancel" type="button" hidden data-i18n="cancel"></button>
+      </form>
+      <p role="status" id="status" data-i18n="loadingFolders"></p>
+      <section id="results" hidden>
+        <h2 data-i18n="resultHeading"></h2>
+        <div id="counts"></div>
+        <p id="warning" hidden data-i18n="unverified"></p>
+        <section id="timelineSection">
+          <h3 data-i18n="dupTimelineHeading"></h3>
+          <div id="timeline"></div>
+        </section>
+        <div class="controls">
+          <label><span data-i18n="searchLabel"></span><input id="query" type="search" data-i18n-placeholder="searchPlaceholder"></label>
+          <label><span data-i18n="tierLabel"></span>
+            <select id="tier">
+              <option value="all" data-i18n="allTiers"></option>
+              <option value="identical" data-i18n="tierIdentical"></option>
+              <option value="probable" data-i18n="tierProbable"></option>
+              <option value="uncertain" data-i18n="tierUncertain"></option>
+            </select>
+          </label>
+          <label><span data-i18n="yearLabel"></span><select id="year"></select></label>
+          <label><span data-i18n="sortLabel"></span>
+            <select id="sort">
+              <option value="newest" data-i18n="sortNewest"></option>
+              <option value="oldest" data-i18n="sortOldest"></option>
+              <option value="largest" data-i18n="sortLargest"></option>
+              <option value="subject" data-i18n="sortSubject"></option>
+              <option value="author" data-i18n="sortAuthor"></option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar">
+          <p id="visibleCount"></p>
+          <div class="export-bar">
+            <label><span data-i18n="delimiter"></span>
+              <select id="delimiter">
+                <option value=";" data-i18n="semicolon"></option>
+                <option value="," data-i18n="comma"></option>
+                <option value="tab" data-i18n="tab"></option>
+              </select>
+            </label>
+            <button id="exportCsv" type="button" data-i18n="exportReport"></button>
+          </div>
+        </div>
+        <p role="status" id="exportStatus"></p>
+        <section id="cleanupBar" class="panel" hidden>
+          <h3 data-i18n="cleanupHeading"></h3>
+          <p class="hint" data-i18n="cleanupHint"></p>
+          <p id="trashTarget" class="hint"></p>
+          <div class="sync-row">
+            <span id="selectedCount"></span>
+            <div class="sync-row-actions">
+              <button id="selectIdentical" type="button"></button>
+              <button id="clearSelection" type="button" data-i18n="clearSelection"></button>
+              <button id="previewMove" type="button" data-i18n="previewMove" disabled></button>
+            </div>
+          </div>
+        </section>
+        <section id="cleanupPreview" class="panel" hidden>
+          <h3 data-i18n="cleanupPreviewHeading"></h3>
+          <p id="moveDirection"></p>
+          <p data-i18n="moveSafetyNote"></p>
+          <p id="moveUnverifiedWarning" class="error" hidden data-i18n="syncUnverifiedWarning"></p>
+          <div class="sync-options">
+            <label><span data-i18n="batchSizeLabel"></span>
+              <select id="batchSize">
+                <option value="1">1</option>
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+            <label><span data-i18n="maxRetriesLabel"></span>
+              <select id="maxRetries">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+          <div id="cleanupPreviewList" class="preview-list"></div>
+          <label class="confirm-check"><input id="confirmMove" type="checkbox"><span data-i18n="confirmMoveText"></span></label>
+          <div class="sync-actions">
+            <button id="startMove" type="button" disabled data-i18n="startMove"></button>
+            <button id="closePreview" type="button" data-i18n="cancel"></button>
+          </div>
+        </section>
+        <section id="moveProgressSection" class="panel" hidden>
+          <progress id="moveProgress" max="1" value="0"></progress>
+          <p role="status" id="moveStatus"></p>
+          <button id="cancelMove" type="button" data-i18n="cancel"></button>
+        </section>
+        <section id="moveSummarySection" class="panel" hidden>
+          <p role="status" id="moveSummary"></p>
+          <div id="moveFailures"></div>
+        </section>
+        <div id="groups"></div>
+        <p data-i18n="duplicatesNote"></p>
+      </section>
+    </main>
+  </body>
+</html>

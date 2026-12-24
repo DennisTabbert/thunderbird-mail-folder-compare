@@ -1,5 +1,22 @@
 # Entwicklungsstand und Planung
 
+## 0.5.0 – Duplikatsuche und Bereinigung in den Papierkorb
+
+Stand 24.12.2026 unter Thunderbird 153.9.0esr. Die lokalen MV3-Schemata (`getFull`, `listAttachments`, `getAttachmentFile`, `move`, `specialUse`) wurden geprüft. Keine zusätzlichen Berechtigungen erforderlich (`messagesMove` bleibt optional unter `optional_permissions`; kein `messagesDelete` nötig). Nach ausdrücklicher Entscheidung werden ausgewählte Duplikate direkt in den Papierkorb desselben Kontos verschoben (wiederherstellbar bis zum Leeren des Papierkorbs, niemals endgültig gelöscht).
+
+- `src/background.js`: neuer Kontextmenüpunkt **Duplikate suchen** (`duplicates.html` über bestehendes Einmal-Token).
+- `src/duplicates.mjs`: automatischer lokaler SHA-256-Abgleich von Textinhalten und Anhängen (`fingerprintMessage`, ausschließlich für Duplikatkandidaten, überspringt verschlüsselte/unvollständige Nachrichten), 3-stufige Klassifizierung (**Identisch**, **Wahrscheinlich identisch**, **Unsicher**), automatische Erkennung des Konto-Papierkorbs (`findTrashFolder` über `specialUse: ["trash"]`), Adapter für `report.mjs` (`duplicateRows`, `groupSections`), 13-spaltiger CSV-Export (`duplicatesCsv`, `duplicatesFilename`), `createMovePlan` (erzwingt mind. 1 verbleibendes Exemplar pro Gruppe, schließt `Unsicher` aus) und `moveDuplicates` (paketweise, Wiederholungen, Einzelisolierung, Abbruch, niemals `messages.delete`).
+- `src/duplicates.html`, `src/duplicates.js`, `src/compare.css` und `src/_locales/{de,en}/messages.json`: zweisprachige Oberfläche für helle und dunkle Designs mit Kennzahlen, Jahresverteilung, Suche/Filter/Sortierung, Ergebnis-CSV, Sicherheitsstufen-Badges, Deaktivierung des letzten verbleibenden Auswahlkästchens pro Gruppe, Anzeige des erkannten Papierkorbs, Löschvorschau, Pflichtbestätigung, Fortschritt, Abbruch und automatischer Neuprüfung.
+- **Automatisierte Tests (simuliert, synthetische Daten):** 54 Tests bestanden (`tests/duplicates.test.mjs` inkl. `findTrashFolder`, `tests/duplicates-ui.test.mjs` inkl. Papierkorb-Erkennung und Schutz wenn der Papierkorb selbst gescannt wird, aktualisierte `tests/menu.test.mjs` und `tests/comparison-ui.test.mjs` sowie alle bestehenden Tests).
+- **Paketprüfung:** `dist/MailFolderCompare-0.5.0.xpi` mit `manifest.json` auf oberster Ebene inkl. `duplicates.html`, `duplicates.js`, `duplicates.mjs` und `_locales` gebaut und per `python3 -m zipfile -t` fehlerfrei geprüft.
+- **Erster lesender Scan in Thunderbird am 24.12.2026 bestätigt:** 5.492 Nachrichten in einem großen Ordner geprüft → 54 Duplikatgruppen (38 **Identisch**, 0 **Wahrscheinlich identisch**, 16 **Unsicher**), 38 bereinigbare Kopien, Jahresverteilung sauber dargestellt.
+- **Papierkorb-Bereinigung in Thunderbird am 24.12.2026 bestätigt:** Nach Umstellung auf automatische Papierkorb-Erkennung (`specialUse: ["trash"]`) funktionierte das Verschieben ausgewählter Duplikate in den Papierkorb direkt und zuverlässig.
+- **Dokumentation & Veröffentlichung:** Zweisprachige GitHub-Dokumentation (`README.md` EN + `README.de.md` DE mit Sprachwechsel-Links) erstellt und als GitHub Pre-Release `v0.5.0` veröffentlicht.
+
+### Noch offene manuelle Prüfungen
+
+Gelegentlich noch gegenprüfen: `0.4.1`-Anzeige nach Neuvergleich, Abbruch- und Fehlerfälle beim Kopieren/Verschieben, englische Oberfläche und dunkles Design. Danach Vorbereitung für `1.0`.
+
 ## 0.4.1 – Korrektur der Kopierleiste und Statuszeile nach Neuvergleich
 
 Stand 23.12.2026. Der echte IMAP-Kopiertest von 0.4.0 in Thunderbird deckte zwei kleine Anzeige-Fehler nach erfolgreichem Nachkopieren auf. Keine neuen Berechtigungen.

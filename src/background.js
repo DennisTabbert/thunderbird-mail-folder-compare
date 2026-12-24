@@ -3,6 +3,7 @@
 const rootId = "mailfolder-compare";
 const exportId = "export-index";
 const compareId = "compare-folders";
+const duplicatesId = "find-duplicates";
 
 // Thunderbird persists MV3 menus across background page restarts.
 browser.runtime.onInstalled.addListener(async () => {
@@ -24,14 +25,25 @@ browser.runtime.onInstalled.addListener(async () => {
     title: browser.i18n.getMessage("exportIndex"),
     contexts: ["folder_pane"],
   });
+  browser.menus.create({
+    id: duplicatesId,
+    parentId: rootId,
+    title: browser.i18n.getMessage("findDuplicates"),
+    contexts: ["folder_pane"],
+  });
 });
 
 // Pass the selection once without putting account or folder names into URLs.
 const selections = new Map();
 
 browser.menus.onClicked.addListener(async ({ menuItemId, selectedFolders }) => {
-  if (menuItemId !== exportId && menuItemId !== compareId) return;
-  const page = menuItemId === compareId ? "compare.html" : "export.html";
+  const pages = {
+    [compareId]: "compare.html",
+    [exportId]: "export.html",
+    [duplicatesId]: "duplicates.html",
+  };
+  const page = pages[menuItemId];
+  if (!page) return;
 
   const token = crypto.randomUUID();
   const folder = selectedFolders?.length === 1 ? selectedFolders[0] : null;

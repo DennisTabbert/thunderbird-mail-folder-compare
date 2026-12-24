@@ -1,5 +1,20 @@
 # Entwicklungsstand und Planung
 
+## 1.0.0 – Erstes stabiles Release
+
+Stand 24.12.2026. Alle Kernfunktionen aus `0.1`–`0.5.1` sind umgesetzt und in Thunderbird bestätigt. Das offizielle Release `v1.0.0` ist auf GitHub veröffentlicht (`DennisTabbert/thunderbird-mail-folder-compare`), die Einreichungsunterlagen für `addons.thunderbird.net` (ATN) liegen bereit.
+
+- Eigenes Icon-Set (`src/icons/icon.svg`, `icon-{16,32,48,64,96,128}.png`) sowie Tab-Favicons in allen drei Add-on-Seiten ergänzt.
+- `src/manifest.json` um `homepage_url` und `developer` erweitert; Kurzbeschreibungen in Deutsch und Englisch auf den vollen `1.0.0`-Funktionsumfang aktualisiert; Berechtigungen bleiben minimal (`menus`, `accountsRead`, `messagesRead`, `downloads` + optionales `messagesMove`, kein `messagesDelete`).
+- `docs/ATN.md` enthält fertige englische und deutsche Texte für ATN-Kurzbeschreibung, Beschreibung, Datenschutzrichtlinie und Reviewer-Hinweise.
+- **Automatisierte Tests (simuliert, synthetische Daten):** 56 Tests bestanden (inkl. Manifest-/Icon-Signatur-Check und statischer Sicherheitsprüfung auf `innerHTML`/`outerHTML`/`eval`/`new Function`/`fetch`/`XMLHttpRequest`/`messages.delete`).
+- **Paketprüfung:** `dist/MailFolderCompare-1.0.0.xpi` inkl. `icons/` und `_locales/` gebaut und per `python3 -m zipfile -t` fehlerfrei geprüft.
+- **Manuelle Sichtprüfung in Thunderbird am 24.12.2026 bestätigt:** Das neue Add-on-Icon wird im Add-ons-Manager sauber und kontrastreich dargestellt.
+
+### Optionaler nächster Schritt
+
+Einreichung auf `addons.thunderbird.net` anhand der fertigen Texte in `docs/ATN.md`.
+
 ## 0.5.1 – Kontextmenü-Sprachwechsel
 
 Stand 24.12.2026. In Thunderbird werden MV3-Kontextmenü-Einträge dauerhaft mit der bei Installation aktiven Sprache gespeichert.

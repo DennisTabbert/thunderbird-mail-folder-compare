@@ -4,7 +4,7 @@
 
 **MailFolder Compare** is a free, open-source Mozilla Thunderbird extension (MPL 2.0) built for IMAP migrations and clean mail folders. It tells you directly inside Thunderbird whether mismatched folder counts are caused by missing messages or simply duplicates — entirely locally, with no external services or telemetry.
 
-Current pre-release: **v0.5.1** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
+Current release: **v1.0.0** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
 
 ## Features
 
@@ -32,7 +32,7 @@ Current pre-release: **v0.5.1** (Thunderbird 153+ / ESR, automatic English and G
 
 ## Installation
 
-1. Download `MailFolderCompare-0.5.1.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below).
+1. Download `MailFolderCompare-1.0.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below).
 2. In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
 3. **Upgrading from early dev builds:** Starting with `v0.4.1`, the permanent add-on ID is `mailfolder-compare@tabbert.dev`. If you previously installed an internal build using `mailfolder-compare@addons.invalid`, remove it once before installing the new `.xpi`.
 
@@ -100,10 +100,10 @@ Gmail note: Labels can make the same message appear in multiple folders. Always 
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.1.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
-python3 -m zipfile -t dist/MailFolderCompare-0.5.1.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-1.0.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs icons _locales)
+python3 -m zipfile -t dist/MailFolderCompare-1.0.0.xpi
 ```
 
 ---
 
-[Deutsche README](README.de.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Development Guidelines](AGENTS.md) · [MPL 2.0](LICENSE)
+[Deutsche README](README.de.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [ATN Submission & Privacy](docs/ATN.md) · [Development Guidelines](AGENTS.md) · [MPL 2.0](LICENSE)

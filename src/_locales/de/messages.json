@@ -1,5 +1,5 @@
 {
-  "description": {"message": "Vergleicht zwei Nachrichtenordner lokal oder exportiert einen Nachrichtenindex als CSV-Datei."},
+  "description": {"message": "Vergleicht Mail-Ordner lokal, kopiert fehlende Mails nach, bereinigt Duplikate oder exportiert als CSV."},
   "exportIndex": {"message": "Nachrichtenindex exportieren"},
   "delimiter": {"message": "Trennzeichen"},
   "semicolon": {"message": "Semikolon (;)"},

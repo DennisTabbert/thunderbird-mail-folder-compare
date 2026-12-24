@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from "node:assert/strict";
 import { resolveObjectURL } from "node:buffer";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = file => readFileSync(new URL("../src/" + file, import.meta.url), "utf8");
@@ -42,13 +42,33 @@ function collectText(node) {
   return [node.textContent ?? "", ...node.children.map(collectText)].join(" ");
 }
 
-test("manifest 0.5.1 keeps messagesMove optional only and CSS enforces hidden", () => {
+test("manifest 1.0.0 metadata, icons, optional permissions and CSS hidden guard", () => {
   const manifest = JSON.parse(read("manifest.json"));
-  assert.equal(manifest.version, "0.5.1");
+  assert.equal(manifest.version, "1.0.0");
   assert.equal(manifest.browser_specific_settings.gecko.id, "mailfolder-compare@tabbert.dev");
+  assert.equal(manifest.homepage_url, "https://github.com/DennisTabbert/thunderbird-mail-folder-compare");
+  assert.deepEqual(manifest.developer, { name: "Dennis Tabbert", url: "https://tabbert.dev" });
   assert.deepEqual(manifest.permissions, ["menus", "accountsRead", "messagesRead", "downloads"]);
   assert.deepEqual(manifest.optional_permissions, ["messagesMove"]);
   assert.match(read("compare.css"), /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
+
+  const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const [size, relPath] of Object.entries(manifest.icons)) {
+    const fileUrl = new URL("../src/" + relPath, import.meta.url);
+    assert.ok(existsSync(fileUrl), `Missing icon for ${size}: ${relPath}`);
+    assert.deepEqual(readFileSync(fileUrl).subarray(0, 8), pngMagic, `Invalid PNG header: ${relPath}`);
+  }
+});
+
+test("static security hygiene: no unsafe DOM sinks, eval, network or delete calls", () => {
+  const srcDir = new URL("../src/", import.meta.url);
+  const files = readdirSync(srcDir).filter(name => /\.(js|mjs)$/.test(name));
+  const forbidden = /\b(innerHTML|outerHTML|eval\s*\(|new\s+Function|XMLHttpRequest|fetch\s*\(|messages\.delete\b)/;
+  assert.ok(files.length >= 7);
+  for (const name of files) {
+    const codeOnly = read(name).replace(/\/\/.*$/gm, "");
+    assert.doesNotMatch(codeOnly, forbidden, `Forbidden pattern found in src/${name}`);
+  }
 });
 
 for (const locale of ["de", "en"]) {

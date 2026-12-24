@@ -4,6 +4,17 @@ Alle wesentlichen Änderungen an **MailFolder Compare** werden in dieser Datei d
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.0.0] – 2026-12-24
+
+### Hinzugefügt
+- Eigenes Add-on-Icon (`src/icons/icon.svg` sowie PNGs in `16`, `32`, `48`, `64`, `96` und `128` px) für helle und dunkle Designs sowie Tab-Favicons in `compare.html`, `duplicates.html` und `export.html`.
+- `homepage_url` und `developer`-Metadaten in `src/manifest.json` für GitHub und `addons.thunderbird.net` (ATN).
+- Zweisprachige Einreichungs-, Datenschutz- und Reviewer-Dokumentation unter `docs/ATN.md`.
+- Automatisierte Release- und Sicherheitsprüfungen (Manifest-Metadaten, PNG-Signaturen aller Icons, statische Prüfung auf fehlende `innerHTML`/`outerHTML`/`eval`/`new Function`/`fetch`/`XMLHttpRequest`/`messages.delete`-Aufrufe in `src/*.{js,mjs}`).
+
+### Geändert
+- Kurzbeschreibungen (`src/_locales/{de,en}/messages.json`) auf den vollständigen `1.0.0`-Funktionsumfang (Vergleich, Nachkopieren, Duplikatbereinigung, CSV-Export) aktualisiert.
+
 ## [0.5.1] – 2026-12-24
 
 ### Hinzugefügt

@@ -4,7 +4,7 @@
 
 **MailFolder Compare** ist eine kostenlose, quelloffene Thunderbird-Erweiterung (MPL 2.0) für IMAP-Migrationen und saubere E-Mail-Ordner. Sie zeigt direkt in Thunderbird, ob unterschiedliche Ordnergrößen durch tatsächlich fehlende Nachrichten oder lediglich durch Duplikate entstehen – komplett lokal, ohne externe Dienste oder Telemetrie.
 
-Aktuelle Vorabversion: **v0.5.1** (ab Thunderbird 153 / ESR, automatische Oberfläche in Deutsch und Englisch für helle und dunkle Designs).
+Aktuelle Version: **v1.0.0** (ab Thunderbird 153 / ESR, automatische Oberfläche in Deutsch und Englisch für helle und dunkle Designs).
 
 ## Funktionsübersicht
 
@@ -32,7 +32,7 @@ Aktuelle Vorabversion: **v0.5.1** (ab Thunderbird 153 / ESR, automatische Oberfl
 
 ## Installation
 
-1. Die aktuelle Datei `MailFolderCompare-0.5.1.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten).
+1. Die aktuelle Datei `MailFolderCompare-1.0.0.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten).
 2. In Thunderbird ab 153 den Add-ons-Manager öffnen, über das Zahnrad **Add-on aus Datei installieren…** wählen und die `.xpi`-Datei öffnen.
 3. **Hinweis bei Update von sehr frühen Entwicklungsständen:** Ab `v0.4.1` lautet die dauerhafte Add-on-ID `mailfolder-compare@tabbert.dev`. Wer zuvor eine interne Build-Version mit `mailfolder-compare@addons.invalid` installiert hatte, sollte diese einmalig entfernen, bevor die neue XPI-Datei installiert wird.
 
@@ -100,10 +100,10 @@ Hinweis zu Gmail: Durch Labels kann dieselbe Nachricht in mehreren Ordnern aufta
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-0.5.1.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs _locales)
-python3 -m zipfile -t dist/MailFolderCompare-0.5.1.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-1.0.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs icons _locales)
+python3 -m zipfile -t dist/MailFolderCompare-1.0.0.xpi
 ```
 
 ---
 
-[English README](README.md) · [Entwicklungsstand und Planung](ROADMAP.md) · [Änderungen](CHANGELOG.md) · [Entwicklungsrichtlinien](AGENTS.md) · [MPL 2.0](LICENSE)
+[English README](README.md) · [Entwicklungsstand und Planung](ROADMAP.md) · [Änderungen](CHANGELOG.md) · [ATN-Einreichung & Datenschutz](docs/ATN.md) · [Entwicklungsrichtlinien](AGENTS.md) · [MPL 2.0](LICENSE)

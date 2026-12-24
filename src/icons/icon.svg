@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Back folder -->
+  <path d="M10 24 C10 18 14.5 14 20 14 H44 C47.5 14 50.8 15.8 52.8 18.8 L56 24 H92 C97.5 24 102 28.5 102 34 V78 C102 83.5 97.5 88 92 88 H20 C14.5 88 10 83.5 10 78 Z" fill="#1d4ed8"/>
+  <!-- Front folder (subtle light rim for contrast on both light and dark themes) -->
+  <path d="M26 50 C26 44 30.5 40 36 40 H58 C61.5 40 64.8 41.8 66.8 44.8 L70 50 H108 C113.5 50 118 54.5 118 60 V104 C118 109.5 113.5 114 108 114 H36 C30.5 114 26 109.5 26 104 Z" fill="#0a84ff" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3"/>
+  <!-- Bidirectional compare arrows -->
+  <path d="M46 72 H92 M81 61 L93 72 L81 83" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M98 93 H52 M63 82 L51 93 L63 104" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

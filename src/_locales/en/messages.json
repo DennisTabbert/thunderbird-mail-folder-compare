@@ -1,5 +1,5 @@
 {
-  "description": {"message": "Compare two mail folders locally or export a message index to CSV."},
+  "description": {"message": "Compare mail folders locally, copy missing messages, clean up duplicates, or export a CSV index."},
   "exportIndex": {"message": "Export message index"},
   "delimiter": {"message": "Delimiter"},
   "semicolon": {"message": "Semicolon (;)"},

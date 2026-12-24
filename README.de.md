@@ -32,8 +32,8 @@ Aktuelle Version: **v1.0.0** (ab Thunderbird 153 / ESR, automatische Oberfläche
 
 ## Installation
 
-1. Die aktuelle Datei `MailFolderCompare-1.0.0.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten).
-2. In Thunderbird ab 153 den Add-ons-Manager öffnen, über das Zahnrad **Add-on aus Datei installieren…** wählen und die `.xpi`-Datei öffnen.
+1. **Thunderbird Add-ons (ATN):** Direkt über [Thunderbird Add-ons](https://addons.thunderbird.net/addon/mailfolder-compare/) installieren.
+2. **Manuelle Installation (GitHub Releases):** Die aktuelle Datei `MailFolderCompare-1.0.0.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten). In Thunderbird ab 153 den Add-ons-Manager öffnen, über das Zahnrad **Add-on aus Datei installieren…** wählen und die `.xpi`-Datei öffnen.
 3. **Hinweis bei Update von sehr frühen Entwicklungsständen:** Ab `v0.4.1` lautet die dauerhafte Add-on-ID `mailfolder-compare@tabbert.dev`. Wer zuvor eine interne Build-Version mit `mailfolder-compare@addons.invalid` installiert hatte, sollte diese einmalig entfernen, bevor die neue XPI-Datei installiert wird.
 
 Zum vorübergehenden Laden für Tests kann alternativ über `about:debugging` („Temporäres Add-on laden…“) die Datei `src/manifest.json` ausgewählt werden. Nur eine Variante gleichzeitig laden.
@@ -106,4 +106,4 @@ python3 -m zipfile -t dist/MailFolderCompare-1.0.0.xpi
 
 ---
 
-[English README](README.md) · [Entwicklungsstand und Planung](ROADMAP.md) · [Änderungen](CHANGELOG.md) · [ATN-Einreichung & Datenschutz](docs/ATN.md) · [Entwicklungsrichtlinien](AGENTS.md) · [MPL 2.0](LICENSE)
+[English README](README.md) · [Thunderbird Add-ons](https://addons.thunderbird.net/addon/mailfolder-compare/) · [tabbert.dev](https://tabbert.dev) · [Entwicklungsstand und Planung](ROADMAP.md) · [Änderungen](CHANGELOG.md) · [ATN-Einreichung & Datenschutz](docs/ATN.md) · [Entwicklungsrichtlinien](AGENTS.md) · [MPL 2.0](LICENSE)

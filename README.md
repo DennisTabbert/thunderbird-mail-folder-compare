@@ -32,8 +32,8 @@ Current release: **v1.0.0** (Thunderbird 153+ / ESR, automatic English and Germa
 
 ## Installation
 
-1. Download `MailFolderCompare-1.0.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below).
-2. In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
+1. **Thunderbird Add-ons (ATN):** Install directly from [Thunderbird Add-ons](https://addons.thunderbird.net/addon/mailfolder-compare/).
+2. **Manual installation (GitHub Releases):** Download `MailFolderCompare-1.0.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below). In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
 3. **Upgrading from early dev builds:** Starting with `v0.4.1`, the permanent add-on ID is `mailfolder-compare@tabbert.dev`. If you previously installed an internal build using `mailfolder-compare@addons.invalid`, remove it once before installing the new `.xpi`.
 
 For quick development testing, you can also load `src/manifest.json` temporarily via `about:debugging` (**Load Temporary Add-on…**). Keep only one copy loaded at a time.
@@ -106,4 +106,4 @@ python3 -m zipfile -t dist/MailFolderCompare-1.0.0.xpi
 
 ---
 
-[Deutsche README](README.de.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [ATN Submission & Privacy](docs/ATN.md) · [Development Guidelines](AGENTS.md) · [MPL 2.0](LICENSE)
+[Deutsche README](README.de.md) · [Thunderbird Add-ons](https://addons.thunderbird.net/addon/mailfolder-compare/) · [tabbert.dev](https://tabbert.dev) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [ATN Submission & Privacy](docs/ATN.md) · [Development Guidelines](AGENTS.md) · [MPL 2.0](LICENSE)

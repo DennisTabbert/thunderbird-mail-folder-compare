@@ -2,7 +2,7 @@
 
 ## 1.0.0 – Erstes stabiles Release
 
-Stand 24.12.2026. Alle Kernfunktionen aus `0.1`–`0.5.1` sind umgesetzt und in Thunderbird bestätigt. Das offizielle Release `v1.0.0` ist auf GitHub veröffentlicht (`DennisTabbert/thunderbird-mail-folder-compare`), die Einreichungsunterlagen für `addons.thunderbird.net` (ATN) liegen bereit.
+Stand 24.12.2026. Alle Kernfunktionen aus `0.1`–`0.5.1` sind umgesetzt und in Thunderbird bestätigt. Das offizielle Release `v1.0.0` ist auf GitHub veröffentlicht (`DennisTabbert/thunderbird-mail-folder-compare`) und am 24.12.2026 auf `addons.thunderbird.net` (`https://addons.thunderbird.net/addon/mailfolder-compare/`) eingereicht worden.
 
 - Eigenes Icon-Set (`src/icons/icon.svg`, `icon-{16,32,48,64,96,128}.png`) sowie Tab-Favicons in allen drei Add-on-Seiten ergänzt.
 - `src/manifest.json` um `homepage_url` und `developer` erweitert; Kurzbeschreibungen in Deutsch und Englisch auf den vollen `1.0.0`-Funktionsumfang aktualisiert; Berechtigungen bleiben minimal (`menus`, `accountsRead`, `messagesRead`, `downloads` + optionales `messagesMove`, kein `messagesDelete`).
@@ -11,9 +11,9 @@ Stand 24.12.2026. Alle Kernfunktionen aus `0.1`–`0.5.1` sind umgesetzt und in 
 - **Paketprüfung:** `dist/MailFolderCompare-1.0.0.xpi` inkl. `icons/` und `_locales/` gebaut und per `python3 -m zipfile -t` fehlerfrei geprüft.
 - **Manuelle Sichtprüfung in Thunderbird am 24.12.2026 bestätigt:** Das neue Add-on-Icon wird im Add-ons-Manager sauber und kontrastreich dargestellt.
 
-### Optionaler nächster Schritt
+### Status bei addons.thunderbird.net (ATN)
 
-Einreichung auf `addons.thunderbird.net` anhand der fertigen Texte in `docs/ATN.md`.
+`v1.0.0` wurde am 24.12.2026 unter `https://addons.thunderbird.net/addon/mailfolder-compare/` eingereicht (ATN-Validator: 0 Fehler, alle 4 Fachprüfungen bestanden, 7 harmlose Firefox-Linter-Warnungen für Thunderbird-APIs) und wartet auf die ATN-Freigabe. Icon, Screenshots, Tags, Kategorien, Datenschutzrichtlinie sowie englische und deutsche Texte sind hinterlegt.
 
 ## 0.5.1 – Kontextmenü-Sprachwechsel
 

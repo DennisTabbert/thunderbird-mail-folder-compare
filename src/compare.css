@@ -169,4 +169,5 @@ article + article { border-top: 1px solid var(--line); }
 article > * { display: block; }
 h3 { margin: .5em 0; }
 .group { padding: .6rem 1rem; margin: .7rem 0; background: color-mix(in srgb, CanvasText 5%, transparent); }
+.group > .hint { display: block; }
 .zero { margin: .6rem 0; opacity: .75; }

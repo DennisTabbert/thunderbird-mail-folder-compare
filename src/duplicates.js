@@ -3,7 +3,7 @@ import { folderChoices } from "./compare.mjs";
 import {
   createMovePlan, defaultBatchSize, defaultMaxRetries,
   duplicateRows, duplicatesCsv, duplicatesFilename, findTrashFolder,
-  groupSections, moveDuplicates, recommendedIdentical, scanFolderDuplicates, tiers,
+  groupSections, moveDuplicates, recommendedIdentical, recommendedUncertain, scanFolderDuplicates, tiers,
 } from "./duplicates.mjs";
 import { saveIndex } from "./index.mjs";
 import { distribution, selectRows } from "./report.mjs";
@@ -31,15 +31,18 @@ const cleanupBar = get("#cleanupBar");
 const trashTarget = get("#trashTarget");
 const selectedCount = get("#selectedCount");
 const selectIdenticalBtn = get("#selectIdentical");
+const selectUncertainBtn = get("#selectUncertain");
 const clearSelectionBtn = get("#clearSelection");
 const previewMoveBtn = get("#previewMove");
 const cleanupPreview = get("#cleanupPreview");
 const moveDirection = get("#moveDirection");
 const moveUnverifiedWarning = get("#moveUnverifiedWarning");
+const moveUncertainWarning = get("#moveUncertainWarning");
 const batchSize = get("#batchSize");
 const maxRetries = get("#maxRetries");
 const cleanupPreviewList = get("#cleanupPreviewList");
 const confirmMove = get("#confirmMove");
+const confirmMoveLabel = get("#confirmMoveLabel");
 const startMove = get("#startMove");
 const closePreviewBtn = get("#closePreview");
 const moveProgressSection = get("#moveProgressSection");
@@ -149,14 +152,16 @@ function refreshGroupGuard(group) {
 }
 
 function updateCleanupBar() {
-  const eligibleGroups = current ? current.result.identicalGroups + current.result.probableGroups : 0;
-  cleanupBar.hidden = !current || eligibleGroups === 0;
+  cleanupBar.hidden = !current || current.result.groups.length === 0;
   if (cleanupBar.hidden) {
     trashTarget.textContent = "";
     trashTarget.classList.toggle("error", false);
     selectedCount.textContent = "";
     selectIdenticalBtn.textContent = "";
     selectIdenticalBtn.disabled = true;
+    selectUncertainBtn.textContent = "";
+    selectUncertainBtn.disabled = true;
+    selectUncertainBtn.hidden = true;
     clearSelectionBtn.disabled = true;
     previewMoveBtn.disabled = true;
     return;
@@ -173,9 +178,13 @@ function updateCleanupBar() {
     trashTarget.classList.toggle("error", false);
   }
   const removable = current.result.removableIdentical;
+  const removableUnc = current.result.removableUncertain;
   selectedCount.textContent = t("selectedDuplicatesSummary", selected.size.toLocaleString(language));
   selectIdenticalBtn.textContent = t("selectIdenticalDuplicates", removable.toLocaleString(language));
   selectIdenticalBtn.disabled = !removable || !canTrash || moving;
+  selectUncertainBtn.hidden = removableUnc === 0;
+  selectUncertainBtn.textContent = t("selectUncertainDuplicates", removableUnc.toLocaleString(language));
+  selectUncertainBtn.disabled = !removableUnc || !canTrash || moving;
   clearSelectionBtn.disabled = !selected.size || moving;
   previewMoveBtn.disabled = !selected.size || !canTrash || moving;
 }
@@ -183,16 +192,31 @@ function updateCleanupBar() {
 function closePreview() {
   activePlan = null;
   cleanupPreview.hidden = true;
+  moveUncertainWarning.hidden = true;
+  moveUncertainWarning.textContent = "";
+  confirmMoveLabel.textContent = t("confirmMoveText");
   confirmMove.checked = false;
   startMove.disabled = true;
   cleanupPreviewList.replaceChildren();
+}
+
+function renderPreviewMessage(item) {
+  const article = element("article");
+  const content = messageContent(item);
+  if (current?.tierByItem?.get(item) === "uncertain") {
+    const badge = element("span", t("tierUncertain"));
+    badge.className = "tier-badge tier-uncertain";
+    article.append(badge);
+  }
+  article.append(...content);
+  return article;
 }
 
 function openPreview() {
   if (!current || moving || !canMoveToTrash() || !selected.size) return;
   let plan;
   try {
-    plan = createMovePlan(current.result, selected, current.folder, current.trash.folder);
+    plan = createMovePlan(current.result, selected, current.folder, current.trash.folder, { allowUncertain: true });
   } catch (error) {
     showMoveSummary(error.message, [], true);
     return;
@@ -205,10 +229,19 @@ function openPreview() {
     plan.items.length.toLocaleString(language),
     plan.keptOriginals.toLocaleString(language));
   moveUnverifiedWarning.hidden = !plan.unverified;
+  if (plan.uncertainCount > 0) {
+    moveUncertainWarning.textContent = t("moveUncertainWarning", plan.uncertainCount.toLocaleString(language));
+    moveUncertainWarning.hidden = false;
+    confirmMoveLabel.textContent = t("confirmMoveUncertainText");
+  } else {
+    moveUncertainWarning.hidden = true;
+    moveUncertainWarning.textContent = "";
+    confirmMoveLabel.textContent = t("confirmMoveText");
+  }
   batchSize.value = String(defaultBatchSize);
   maxRetries.value = String(defaultMaxRetries);
   cleanupPreviewList.replaceChildren();
-  appendBatch(cleanupPreviewList, plan.items, renderMessage);
+  appendBatch(cleanupPreviewList, plan.items, renderPreviewMessage);
   confirmMove.checked = false;
   startMove.disabled = true;
   cleanupPreview.hidden = false;
@@ -281,13 +314,13 @@ function renderGroupCard(section) {
   const heading = element("strong");
   heading.append(badge, t(section.reason));
   box.append(heading);
-  if (section.tier !== "uncertain") {
+  const group = current.groupById.get(section.id);
+  const canSelect = canMoveToTrash();
+  if (canSelect) {
     const hint = element("small", t("keepGuardHint"));
     hint.className = "hint";
     box.append(hint);
   }
-  const group = current.groupById.get(section.id);
-  const canSelect = section.tier !== "uncertain" && canMoveToTrash();
   const guardList = [];
   if (canSelect) renderedGuards.set(section.id, guardList);
 
@@ -377,11 +410,16 @@ function applyScan(result) {
   const rows = duplicateRows(result);
   const years = distribution(rows);
   const groupById = new Map(result.groups.map(g => [g.id, g]));
+  const tierByItem = new WeakMap();
+  for (const group of result.groups) {
+    for (const item of group.members) tierByItem.set(item, group.tier);
+  }
   current = {
     result,
     rows,
     years,
     groupById,
+    tierByItem,
     folder: choiceById.get(folderSelect.value),
     trash: findTrashFolder(allAccounts, folderSelect.value),
     visible: [],
@@ -597,12 +635,22 @@ async function initialize() {
   yearSelect.addEventListener("change", renderView);
   sortSelect.addEventListener("change", renderView);
   exportCsv.addEventListener("click", exportReport);
-  selectIdenticalBtn.addEventListener("click", () => {
+  const selectTierCopies = tier => {
     if (!current || !canMoveToTrash()) return;
-    for (const item of recommendedIdentical(current.result)) selected.add(item);
+    // Clear any prior manual choices within this tier first so keeper rule is never violated.
+    for (const group of current.result.groups) {
+      if (group.tier !== tier) continue;
+      for (const item of group.members) selected.delete(item);
+    }
+    const items = tier === "uncertain"
+      ? recommendedUncertain(current.result)
+      : recommendedIdentical(current.result);
+    for (const item of items) selected.add(item);
     closePreview();
     renderView();
-  });
+  };
+  selectIdenticalBtn.addEventListener("click", () => selectTierCopies("identical"));
+  selectUncertainBtn.addEventListener("click", () => selectTierCopies("uncertain"));
   clearSelectionBtn.addEventListener("click", () => {
     selected.clear();
     closePreview();

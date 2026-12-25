@@ -42,15 +42,16 @@ function collectText(node) {
   return [node.textContent ?? "", ...node.children.map(collectText)].join(" ");
 }
 
-test("manifest 1.0.0 metadata, icons, optional permissions and CSS hidden guard", () => {
+test("manifest 1.1.0 metadata, icons, optional permissions and CSS hidden guard", () => {
   const manifest = JSON.parse(read("manifest.json"));
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.1.0");
   assert.equal(manifest.browser_specific_settings.gecko.id, "mailfolder-compare@tabbert.dev");
   assert.equal(manifest.homepage_url, "https://github.com/DennisTabbert/thunderbird-mail-folder-compare");
   assert.deepEqual(manifest.developer, { name: "Dennis Tabbert", url: "https://tabbert.dev" });
   assert.deepEqual(manifest.permissions, ["menus", "accountsRead", "messagesRead", "downloads"]);
   assert.deepEqual(manifest.optional_permissions, ["messagesMove"]);
   assert.match(read("compare.css"), /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
+  assert.match(read("compare.css"), /\.group\s*>\s*\.hint\s*\{\s*display:\s*block;\s*\}/);
 
   const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   for (const [size, relPath] of Object.entries(manifest.icons)) {
@@ -77,6 +78,9 @@ for (const locale of ["de", "en"]) {
     const html = read("compare.html");
     for (const [, key] of html.matchAll(/data-i18n(?:-placeholder)?="(\w+)"/g)) {
       assert.ok(texts[key]?.message, `Missing ${locale} key: ${key}`);
+    }
+    if (locale === "de") {
+      assert.ok(!texts.syncHint.message.includes("unten unter"));
     }
   });
 

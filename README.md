@@ -4,7 +4,7 @@
 
 **MailFolder Compare** is a free, open-source Mozilla Thunderbird extension (MPL 2.0) built for IMAP migrations and clean mail folders. It tells you directly inside Thunderbird whether mismatched folder counts are caused by missing messages or simply duplicates — entirely locally, with no external services or telemetry.
 
-Current release: **v1.0.0** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
+Current release: **v1.1.0** (Thunderbird 153+ / ESR, automatic English and German UI supporting light and dark themes).
 
 ## Features
 
@@ -33,7 +33,7 @@ Current release: **v1.0.0** (Thunderbird 153+ / ESR, automatic English and Germa
 ## Installation
 
 1. **Thunderbird Add-ons (ATN):** Install directly from [Thunderbird Add-ons](https://addons.thunderbird.net/addon/mailfolder-compare/).
-2. **Manual installation (GitHub Releases):** Download `MailFolderCompare-1.0.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below). In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
+2. **Manual installation (GitHub Releases):** Download `MailFolderCompare-1.1.0.xpi` from [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) (or build it locally, see below). In Thunderbird 153 or later, open the Add-ons Manager, click the gear icon → **Install Add-on From File…**, and select the `.xpi` file.
 3. **Upgrading from early dev builds:** Starting with `v0.4.1`, the permanent add-on ID is `mailfolder-compare@tabbert.dev`. If you previously installed an internal build using `mailfolder-compare@addons.invalid`, remove it once before installing the new `.xpi`.
 
 For quick development testing, you can also load `src/manifest.json` temporarily via `about:debugging` (**Load Temporary Add-on…**). Keep only one copy loaded at a time.
@@ -57,7 +57,7 @@ For quick development testing, you can also load `src/manifest.json` temporarily
    - **Likely identical:** Matching Message-ID and metadata, but content or attachments could not be fully verified (e.g., headers-only or encrypted messages).
    - **Uncertain:** Differing content/attachments, conflicting metadata, or missing/different Message-ID.
 4. Use search, tier/year filters, sorting, and **Save report as CSV…** (13 columns with `keep`, `duplicate`, or `review`) to inspect or export the findings.
-5. Select extra copies from **Identical** or **Likely identical** (**Uncertain** groups are excluded). At least one copy in every group is always kept in the source folder (enforced both in the UI and in the move plan).
+5. Select extra copies individually or use **Select identical copies** / **Select uncertain copies**. **Uncertain** groups are never selected automatically; if included, the Trash preview highlights them with a warning and requires explicit confirmation. At least one copy in every group is always kept in the source folder (enforced both in the UI and in the move plan).
 6. Click **Preview move to Trash…**, tick the confirmation checkbox, and click **Move to Trash** to move the selected copies in batches (with retries, cancel, and automatic re-scan) straight into the same account's **Trash** folder (`specialUse: "trash"`). They stay recoverable until you empty Trash.
 
 ### 3. Export a Single Folder Index to CSV
@@ -100,8 +100,8 @@ Gmail note: Labels can make the same message appear in multiple folders. Always 
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-1.0.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs icons _locales)
-python3 -m zipfile -t dist/MailFolderCompare-1.0.0.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-1.1.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs icons _locales)
+python3 -m zipfile -t dist/MailFolderCompare-1.1.0.xpi
 ```
 
 ---

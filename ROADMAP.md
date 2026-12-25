@@ -1,5 +1,17 @@
 # Entwicklungsstand und Planung
 
+## 1.1.0 – Unsichere Duplikate bereinigen & Textkorrektur
+
+Stand 25.12.2026: umgesetzt, automatisiert getestet, manuell in Thunderbird bestätigt, als `dist/MailFolderCompare-1.1.0.xpi` gebaut und als GitHub-Release `v1.1.0` veröffentlicht (sowie auf `tabbert.dev` auf `v1.1.0` aktualisiert; bereit zum Nachreichen auf ATN).
+
+- Doppeltes „unten unter“ in `syncHint` (DE) entfernt und englisches Pendant geglättet.
+- **Duplikate suchen und bereinigen:** Als **Unsicher** eingestufte Gruppen sind jetzt ausdrücklich per Einzel-Checkbox oder per Sammelbutton **Unsichere Kopien auswählen** für den Papierkorb wählbar. `createMovePlan` bleibt standardmäßig ohne `unsicher`, unterstützt aber `{ allowUncertain: true }` mit unverändertem Keeper-Schutz (mindestens ein Exemplar pro Gruppe bleibt immer im Ordner). Die Löschvorschau zeigt eine Warnung, ein **Unsicher**-Badge und einen angepassten Bestätigungstext, sobald unsichere Kopien enthalten sind.
+- Sammelauswahl (`selectTierCopies`) ersetzt vorherige Einzelauswahlen derselben Sicherheitsstufe sauber.
+- Fehlenden Zeilenumbruch zwischen Gruppenüberschrift und Hinweis „Mindestens ein Exemplar bleibt im Ordner.“ in der Duplikatansicht behoben (`.group > .hint` in `src/compare.css`).
+- **Automatisierte Tests (simuliert, synthetische Daten):** 56 Tests bestanden (inkl. `.group > .hint`-CSS-Check, `syncHint`-Prüfung sowie Einzel-/Sammelauswahl, Warnhinweis, Bestätigungstext und Keeper-Schutz).
+- **Paketprüfung:** `dist/MailFolderCompare-1.1.0.xpi` inkl. `icons/` und `_locales/` gebaut und per `python3 -m zipfile -t` fehlerfrei geprüft.
+- **Manueller Test in Thunderbird am 25.12.2026 bestätigt:** korrigierter Text in `syncHint`, Einzel-Checkboxen und Sammelbutton **Unsichere Kopien auswählen**, Löschvorschau mit Warnhinweis, **Unsicher**-Badge, angepasstem Bestätigungstext sowie Keeper-Schutz („Original behalten“).
+
 ## 1.0.0 – Erstes stabiles Release
 
 Stand 24.12.2026. Alle Kernfunktionen aus `0.1`–`0.5.1` sind umgesetzt und in Thunderbird bestätigt. Das offizielle Release `v1.0.0` ist auf GitHub veröffentlicht (`DennisTabbert/thunderbird-mail-folder-compare`) und am 24.12.2026 auf `addons.thunderbird.net` (`https://addons.thunderbird.net/addon/mailfolder-compare/`) eingereicht worden.

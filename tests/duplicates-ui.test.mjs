@@ -143,12 +143,14 @@ for (const locale of ["de", "en"]) {
     const idBoxes = findCheckboxes(sections[0]);
     const uncBoxes = findCheckboxes(sections[2]);
     assert.equal(idBoxes.length, 2);
-    assert.equal(uncBoxes.length, 0);
+    assert.equal(uncBoxes.length, 2);
 
     // Select identical copies -> leaves keeper unchecked and disabled, and enables preview immediately!
     assert.equal(get("#previewMove").disabled, true);
     get("#selectIdentical").click();
     assert.equal(get("#previewMove").disabled, false);
+    assert.equal(get("#selectUncertain").hidden, false);
+    assert.equal(get("#selectUncertain").disabled, false);
     get("#groups").children[0].dispatchEvent(new Event("toggle"));
     const afterSelectBoxes = findCheckboxes(get("#groups").children[0]);
     assert.equal(afterSelectBoxes.filter(b => b.checked).length, 1);
@@ -160,9 +162,11 @@ for (const locale of ["de", "en"]) {
     assert.equal(saved.length, 1);
     assert.equal(resolveObjectURL(saved[0]), undefined);
 
-    // Open preview and verify confirmation guard.
+    // Open preview and verify confirmation guard (no uncertain warning when only identical selected).
     get("#previewMove").click();
     assert.equal(get("#cleanupPreview").hidden, false);
+    assert.equal(get("#moveUncertainWarning").hidden, true);
+    assert.equal(get("#confirmMoveLabel").textContent, texts.confirmMoveText.message);
     assert.equal(get("#startMove").disabled, true);
 
     get("#confirmMove").checked = true;
@@ -184,18 +188,49 @@ for (const locale of ["de", "en"]) {
     assert.deepEqual(get("#counts").children.map(c => c.children[0].textContent),
       ["4", "1", "0", "0", "1", "0"]);
     assert.equal(get("#status").textContent, texts.rescanDone.message);
+    // Remaining uncertain group still allows opt-in cleanup!
+    assert.equal(get("#cleanupBar").hidden, false);
+    assert.equal(get("#selectIdentical").disabled, true);
+    assert.equal(get("#selectUncertain").hidden, false);
+    assert.equal(get("#selectUncertain").disabled, false);
+
+    // Manual pick of first uncertain copy enforces keeper guard on second copy.
+    const uncSection = get("#groups").children[2];
+    uncSection.dispatchEvent(new Event("toggle"));
+    const uncManualBoxes = findCheckboxes(uncSection);
+    assert.equal(uncManualBoxes.length, 2);
+    uncManualBoxes[0].checked = true;
+    uncManualBoxes[0].dispatchEvent(new Event("change"));
+    assert.equal(uncManualBoxes[0].checked, true);
+    assert.equal(uncManualBoxes[1].disabled, true);
+
+    // Bulk uncertain selection cleanly replaces manual choice without keeper conflict.
+    get("#selectUncertain").click();
+    assert.equal(get("#previewMove").disabled, false);
+    get("#previewMove").click();
+    assert.equal(get("#cleanupPreview").hidden, false);
+    assert.equal(get("#moveUncertainWarning").hidden, false);
+    assert.equal(get("#confirmMoveLabel").textContent, texts.confirmMoveUncertainText.message);
+    get("#confirmMove").checked = true;
+    get("#confirmMove").dispatchEvent(new Event("change"));
+    get("#startMove").click();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.deepEqual(movedCalls, [{ ids: [11], dest: "trash" }, { ids: [21], dest: "trash" }]);
+    assert.deepEqual(get("#counts").children.map(c => c.children[0].textContent),
+      ["3", "0", "0", "0", "0", "0"]);
     assert.equal(get("#cleanupBar").hidden, true);
 
     // Scanning the Trash folder itself disables moving to Trash and hides checkboxes.
-    inbox.push(dup2);
+    inbox.push(unc2);
     get("#folder").value = "trash";
     get("#folder").dispatchEvent(new Event("change"));
     get("form").dispatchEvent(new Event("submit"));
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(get("#trashTarget").textContent, texts.sourceIsTrash.message);
     assert.equal(get("#selectIdentical").disabled, true);
+    assert.equal(get("#selectUncertain").disabled, true);
     assert.equal(get("#previewMove").disabled, true);
-    get("#groups").children[0].dispatchEvent(new Event("toggle"));
-    assert.equal(findCheckboxes(get("#groups").children[0]).length, 0);
+    get("#groups").children[2].dispatchEvent(new Event("toggle"));
+    assert.equal(findCheckboxes(get("#groups").children[2]).length, 0);
   });
 }

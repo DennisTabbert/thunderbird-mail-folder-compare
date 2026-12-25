@@ -191,6 +191,7 @@ export function classifyDuplicates(items, contentHashes = null) {
   const uncertainGroups = groups.filter(g => g.tier === "uncertain");
   const removableIdentical = identicalGroups.reduce((sum, g) => sum + g.members.length - 1, 0);
   const removableProbable = probableGroups.reduce((sum, g) => sum + g.members.length - 1, 0);
+  const removableUncertain = uncertainGroups.reduce((sum, g) => sum + g.members.length - 1, 0);
 
   return {
     totalMessages: items.length,
@@ -200,6 +201,7 @@ export function classifyDuplicates(items, contentHashes = null) {
     uncertainGroups: uncertainGroups.length,
     removableIdentical,
     removableProbable,
+    removableUncertain,
   };
 }
 
@@ -318,7 +320,7 @@ export function duplicatesFilename(folder, now = new Date()) {
 }
 
 export function eligibleDuplicateItems(result, allowedTiers = ["identical", "probable"]) {
-  const allowed = new Set(allowedTiers.filter(tier => tier !== "uncertain"));
+  const allowed = new Set(allowedTiers);
   const set = new Set();
   for (const group of result.groups) {
     if (!allowed.has(group.tier)) continue;
@@ -327,25 +329,36 @@ export function eligibleDuplicateItems(result, allowedTiers = ["identical", "pro
   return set;
 }
 
-export function recommendedIdentical(result) {
+function recommendedByTier(result, tier) {
   const items = [];
   for (const group of result.groups) {
-    if (group.tier === "identical") items.push(...group.members.slice(1));
+    if (group.tier === tier) items.push(...group.members.slice(1));
   }
   return items;
 }
 
-// Build a validated move plan for an existing backup folder.
-// Uncertain groups are excluded and at least one copy per group MUST remain in source.
-export function createMovePlan(result, selectedSet, sourceFolder, backupFolder) {
+export function recommendedIdentical(result) {
+  return recommendedByTier(result, "identical");
+}
+
+export function recommendedUncertain(result) {
+  return recommendedByTier(result, "uncertain");
+}
+
+// Build a validated move plan for moving selected duplicates to Trash.
+// Uncertain groups are excluded by default unless options.allowUncertain is true.
+// At least one copy per group MUST always remain in source.
+export function createMovePlan(result, selectedSet, sourceFolder, backupFolder, options = {}) {
   if (!sourceFolder?.id || !backupFolder?.id || sourceFolder.id === backupFolder.id) {
     throw new Error("Invalid folders");
   }
+  const allowUncertain = Boolean(options.allowUncertain);
   const items = [];
   let keptOriginals = 0;
   let groupsAffected = 0;
+  let uncertainCount = 0;
   for (const group of result.groups) {
-    if (group.tier === "uncertain") continue;
+    if (group.tier === "uncertain" && !allowUncertain) continue;
     const chosen = group.members.filter(item => selectedSet.has(item));
     if (!chosen.length) continue;
     if (chosen.length >= group.members.length) {
@@ -354,11 +367,13 @@ export function createMovePlan(result, selectedSet, sourceFolder, backupFolder) 
     items.push(...chosen);
     keptOriginals += group.members.length - chosen.length;
     groupsAffected++;
+    if (group.tier === "uncertain") uncertainCount += chosen.length;
   }
   return {
     items,
     keptOriginals,
     groupsAffected,
+    uncertainCount,
     from: sourceFolder,
     to: backupFolder,
     destinationId: backupFolder.id,

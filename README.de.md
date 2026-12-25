@@ -4,7 +4,7 @@
 
 **MailFolder Compare** ist eine kostenlose, quelloffene Thunderbird-Erweiterung (MPL 2.0) für IMAP-Migrationen und saubere E-Mail-Ordner. Sie zeigt direkt in Thunderbird, ob unterschiedliche Ordnergrößen durch tatsächlich fehlende Nachrichten oder lediglich durch Duplikate entstehen – komplett lokal, ohne externe Dienste oder Telemetrie.
 
-Aktuelle Version: **v1.0.0** (ab Thunderbird 153 / ESR, automatische Oberfläche in Deutsch und Englisch für helle und dunkle Designs).
+Aktuelle Version: **v1.1.0** (ab Thunderbird 153 / ESR, automatische Oberfläche in Deutsch und Englisch für helle und dunkle Designs).
 
 ## Funktionsübersicht
 
@@ -33,7 +33,7 @@ Aktuelle Version: **v1.0.0** (ab Thunderbird 153 / ESR, automatische Oberfläche
 ## Installation
 
 1. **Thunderbird Add-ons (ATN):** Direkt über [Thunderbird Add-ons](https://addons.thunderbird.net/addon/mailfolder-compare/) installieren.
-2. **Manuelle Installation (GitHub Releases):** Die aktuelle Datei `MailFolderCompare-1.0.0.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten). In Thunderbird ab 153 den Add-ons-Manager öffnen, über das Zahnrad **Add-on aus Datei installieren…** wählen und die `.xpi`-Datei öffnen.
+2. **Manuelle Installation (GitHub Releases):** Die aktuelle Datei `MailFolderCompare-1.1.0.xpi` von den [GitHub Releases](https://github.com/DennisTabbert/thunderbird-mail-folder-compare/releases) herunterladen (oder selbst lokal bauen, siehe unten). In Thunderbird ab 153 den Add-ons-Manager öffnen, über das Zahnrad **Add-on aus Datei installieren…** wählen und die `.xpi`-Datei öffnen.
 3. **Hinweis bei Update von sehr frühen Entwicklungsständen:** Ab `v0.4.1` lautet die dauerhafte Add-on-ID `mailfolder-compare@tabbert.dev`. Wer zuvor eine interne Build-Version mit `mailfolder-compare@addons.invalid` installiert hatte, sollte diese einmalig entfernen, bevor die neue XPI-Datei installiert wird.
 
 Zum vorübergehenden Laden für Tests kann alternativ über `about:debugging` („Temporäres Add-on laden…“) die Datei `src/manifest.json` ausgewählt werden. Nur eine Variante gleichzeitig laden.
@@ -57,7 +57,7 @@ Zum vorübergehenden Laden für Tests kann alternativ über `about:debugging` (�
    - **Wahrscheinlich identisch:** Gleiche Message-ID und Metadaten, aber Inhalt oder Anhänge konnten nicht vollständig geprüft werden (z. B. reine Kopfzeilen oder verschlüsselt).
    - **Unsicher:** Abweichende Inhalte/Anhänge, widersprüchliche Metadaten oder fehlende bzw. unterschiedliche Message-ID.
 4. Über Filter, Suche, Jahresverteilung, Sortierung und **Ergebnis als CSV speichern…** (13 Spalten mit `keep`, `duplicate` oder `review`) lässt sich das Ergebnis prüfen und exportieren.
-5. Zum Bereinigen doppelte Kopien aus **Identisch** oder **Wahrscheinlich identisch** auswählen (**Unsicher** ist ausgeschlossen). Mindestens ein Exemplar jeder Gruppe bleibt immer im Quellordner erhalten (sowohl in der Oberfläche als auch im Plan erzwungen).
+5. Zum Bereinigen doppelte Kopien einzeln oder über **Identische Kopien auswählen** / **Unsichere Kopien auswählen** markieren. **Unsicher** eingestufte Gruppen werden nie automatisch gewählt; sind sie enthalten, zeigt die Löschvorschau eine Warnung, Kennzeichnungen und einen angepassten Bestätigungstext. Mindestens ein Exemplar jeder Gruppe bleibt immer im Quellordner erhalten (sowohl in der Oberfläche als auch im Plan erzwungen).
 6. Nach **Vorschau zum Löschen…** und ausdrücklicher Bestätigung verschiebt **In den Papierkorb verschieben** die ausgewählten Kopien paketweise (mit Wiederholungsversuchen, Abbruch und automatischer Neuprüfung) direkt in den **Papierkorb** desselben Kontos (`specialUse: "trash"`). Dort bleiben sie wiederherstellbar, bis der Papierkorb geleert wird.
 
 ### 3. Einzelnen Ordner als CSV exportieren
@@ -100,8 +100,8 @@ Hinweis zu Gmail: Durch Labels kann dieselbe Nachricht in mehreren Ordnern aufta
 ```sh
 node --test --test-isolation=none tests/*.test.mjs
 mkdir -p dist
-(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-1.0.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs icons _locales)
-python3 -m zipfile -t dist/MailFolderCompare-1.0.0.xpi
+(cd src && python3 -m zipfile -c ../dist/MailFolderCompare-1.1.0.xpi manifest.json background.js export.html export.js csv.mjs index.mjs compare.html compare.css compare.js compare.mjs report.mjs sync.mjs duplicates.html duplicates.js duplicates.mjs icons _locales)
+python3 -m zipfile -t dist/MailFolderCompare-1.1.0.xpi
 ```
 
 ---

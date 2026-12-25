@@ -4,6 +4,16 @@ Alle wesentlichen Änderungen an **MailFolder Compare** werden in dieser Datei d
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.0] – 2026-12-25
+
+### Hinzugefügt
+- Optionale manuelle und Sammelauswahl (**Unsichere Kopien auswählen**) für als **Unsicher** eingestufte Duplikatgruppen in **Duplikate suchen und bereinigen** – mit identischem Keeper-Schutz (mindestens ein Exemplar pro Gruppe bleibt immer im Ordner), **Unsicher**-Kennzeichnung in der Vorschau, ausdrücklicher Warnung und angepasstem Bestätigungstext vor dem Verschieben in den Papierkorb.
+
+### Behoben
+- Doppeltes „unten unter“ im deutschen Hinweistext `syncHint` entfernt (und englisches `syncHint` entsprechend geglättet).
+- Die Sammelauswahl (**Identische Kopien auswählen** / **Unsichere Kopien auswählen**) ersetzt bestehende Einzelauswahlen innerhalb derselben Sicherheitsstufe sauber, sodass kein Konflikt mit dem Keeper-Schutz entsteht.
+- Fehlenden Zeilenumbruch zwischen Gruppenüberschrift und Hinweis „Mindestens ein Exemplar bleibt im Ordner.“ in der Duplikatansicht behoben (`.group > .hint`).
+
 ## [1.0.0] – 2026-12-24
 
 ### Hinzugefügt

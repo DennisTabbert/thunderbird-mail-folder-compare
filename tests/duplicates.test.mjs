@@ -5,7 +5,7 @@ import { metadata } from "../src/compare.mjs";
 import {
   classifyDuplicates, createMovePlan, duplicateRows, duplicatesCsv,
   duplicatesFilename, eligibleDuplicateItems, findTrashFolder, fingerprintMessage,
-  groupSections, moveDuplicates, recommendedIdentical, scanFolderDuplicates,
+  groupSections, moveDuplicates, recommendedIdentical, recommendedUncertain, scanFolderDuplicates,
 } from "../src/duplicates.mjs";
 import { distribution, selectRows } from "../src/report.mjs";
 
@@ -96,6 +96,7 @@ test("classifyDuplicates separates identical, probable and uncertain tiers accur
   assert.equal(result.uncertainGroups, 3);
   assert.equal(result.removableIdentical, 1);
   assert.equal(result.removableProbable, 1);
+  assert.equal(result.removableUncertain, 3);
 
   const byReason = new Map(result.groups.map(g => [g.reason, g]));
   assert.equal(byReason.get("dupIdentical").tier, "identical");
@@ -153,17 +154,31 @@ test("createMovePlan enforces keeper rule, excludes uncertain and rejects same f
   const src = { id: "src", account: "A", path: "Inbox" };
   const bak = { id: "bak", account: "A", path: "Duplicates" };
 
-  // Recommended selection leaves 1 copy behind and ignores uncertain.
+  // Recommended selection leaves 1 copy behind and ignores uncertain by default.
   const rec = new Set([...recommendedIdentical(result), u1]);
   assert.equal(eligibleDuplicateItems(result).has(u1), false);
+  assert.equal(eligibleDuplicateItems(result, ["identical", "probable", "uncertain"]).has(u1), true);
+  assert.deepEqual(recommendedUncertain(result), [u2]);
   const plan = createMovePlan(result, rec, src, bak);
   assert.deepEqual(plan.items, [i2]);
   assert.equal(plan.keptOriginals, 1);
   assert.equal(plan.groupsAffected, 1);
+  assert.equal(plan.uncertainCount, 0);
 
-  // Selecting every copy in a group must throw.
+  // Explicit opt-in includes selected uncertain copies while enforcing keeper rule.
+  const optInPlan = createMovePlan(result, rec, src, bak, { allowUncertain: true });
+  assert.deepEqual(optInPlan.items, [i2, u1]);
+  assert.equal(optInPlan.keptOriginals, 2);
+  assert.equal(optInPlan.groupsAffected, 2);
+  assert.equal(optInPlan.uncertainCount, 1);
+
+  // Selecting every copy in an identical OR uncertain group must throw.
   assert.throws(
     () => createMovePlan(result, new Set([i1, i2]), src, bak),
+    /At least one copy per group must remain/,
+  );
+  assert.throws(
+    () => createMovePlan(result, new Set([u1, u2]), src, bak, { allowUncertain: true }),
     /At least one copy per group must remain/,
   );
 
